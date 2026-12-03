@@ -18,11 +18,12 @@
  * ============================================================ */
 .cz-panel {
   position: absolute;
+  top: clamp(118px, 15vh, 148px);
   right: clamp(20px, 4.5vw, 72px);
-  bottom: clamp(20px, 6vh, 72px);
+  bottom: auto;
   z-index: 4;
   width: min(372px, 92vw);
-  max-height: min(76vh, 760px);
+  max-height: calc(100vh - clamp(142px, 18vh, 184px));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -36,13 +37,17 @@
   border-radius: 0;
 }
 
-/* 09 极端宇宙：面板在右侧、场景主体偏左 */
+/* 07 极端宇宙：面板在右侧，与全站右侧控制台顶部基准线对齐 */
 .cz-panel--extreme {
-  top: 50%;
+  top: clamp(118px, 15vh, 148px);
   bottom: auto;
-  transform: translateY(-50%);
+  transform: none;
   width: min(404px, 92vw);
-  max-height: min(82vh, 820px);
+  max-height: calc(100vh - clamp(142px, 18vh, 184px));
+}
+
+.cz-panel-head {
+  margin: 0 0 var(--s2);
 }
 
 /* 面板内垂直节奏 */

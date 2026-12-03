@@ -1,10 +1,13 @@
 /* ============================================================
  * COSMOS ATLAS · feat-compare.js
- * 04 行星对比实验室  widget: compare
+ * 03 行星对比实验室  widget: compare
  * ------------------------------------------------------------
- * 纯 DOM / SVG，不创建 3D 场景。所有数值来自 COSMOS.DATA，
- * 派生值（倍数、体重）现场计算，不写死第二套数字。
- * 工厂只建一次 DOM；update(p,o) 只更新文本、宽度与可见性。
+ * 3D 场景由 scene-compare.js 负责（两球并排、拖拽旋转、滚轮
+ * 缩放）。本控件只做两件事：
+ *   1) 自由选择左（A）/ 右（B）两颗行星，写进 COSMOS.state.compare；
+ *   2) 把同一份 COSMOS.DATA 的读数排成对照表（直径 / 重力 /
+ *      大气 / 档案），与 3D 球体同帧一致。
+ * 所有数值来自 COSMOS.DATA，派生值（倍数、重量）现场计算。
  * ============================================================ */
 (function (COSMOS) {
   'use strict';
@@ -14,7 +17,6 @@
   var D = COSMOS.DATA || {};
   var h = COSMOS.dom.h;
   var num = COSMOS.util.num;
-  var rich = COSMOS.dom.richText;
   var S = COSMOS.state = COSMOS.state || {};
 
   var PLANETS = D.planets || [];
@@ -23,22 +25,10 @@
     if (PLANETS[e].id === 'earth') EARTH = PLANETS[e];
   }
   var G0 = EARTH ? EARTH.gravity : 9.807;
-  var EARTH_D = EARTH ? EARTH.diameterKm : 12742;
-  var SVG_NS = 'http://www.w3.org/2000/svg';
 
   function byId(id, list) {
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
-  }
-
-  function svg(tag, attrs) {
-    var el = document.createElementNS(SVG_NS, tag);
-    if (attrs) {
-      for (var k in attrs) {
-        if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, String(attrs[k]));
-      }
-    }
-    return el;
   }
 
   function setText(el, txt) {
@@ -46,361 +36,320 @@
     if (el.textContent !== txt) el.textContent = txt;
   }
 
+  function fmtKm(n) {
+    return num(Math.round(n)) + ' km';
+  }
+
+  /* 自转 / 公转的中文与英文单位不同，统一在这里分支 */
+  function fmtHours(hours) {
+    if (hours < 48) return hours.toFixed(1) + T(' 小时', ' h');
+    return (hours / 24).toFixed(1) + T(' 天', ' d');
+  }
+
+  function fmtDays(days) {
+    if (days < 400) return Math.round(days) + T(' 天', ' d');
+    return (days / 365.25).toFixed(1) + T(' 年', ' yr');
+  }
+
   /* ============================================================
    * widget: compare
    * ============================================================ */
   COSMOS.registerWidget('compare', function (el, content) {
     var C = S.compare = S.compare || {};
-    if (!C.tab) C.tab = 'size';
-    if (!C.planet) C.planet = 'mars';
-    if (!C.atmo) C.atmo = 'venus';
+    if (!byId(C.a, PLANETS)) C.a = 'earth';
+    if (!byId(C.b, PLANETS)) C.b = 'mars';
     if (typeof C.massKg !== 'number') C.massKg = 60;
+    if (C.a === C.b) C.b = (C.a === 'jupiter') ? 'earth' : 'mars';
 
     var root = h('div', { class: 'cmp-lab' });
 
     /* ---------- 顶部 ---------- */
     var head = h('div', { class: 'cmp-head' }, [
-      h('p', { class: 'u-kicker', text: T('04 · 行星对比 / 实验台', '04 · Planet Comparison / Lab') }),
-      h('p', { class: 'cmp-guide u-dim', text: (content && content.hint) || T('切换标签，比较大小、重力与大气。', 'Switch tabs to compare size, gravity and atmosphere.') })
+      h('p', { class: 'u-kicker', text: T('03 · 行星对比 / 实验台', '03 · Planet Comparison / Lab') }),
+      h('p', { class: 'cmp-guide u-dim', text: (content && content.hint) || T('选两颗行星，拖动画面旋转。', 'Pick two planets, then drag to rotate.') })
     ]);
 
-    /* ---------- tabs ---------- */
-    var TABS = [
-      { id: 'size', label: T('大小', 'Size'), desc: T('按真实直径比例', 'True diameter ratio') },
-      { id: 'gravity', label: T('重力', 'Gravity'), desc: T('你在各行星上的体重', 'Your weight on each planet') },
-      { id: 'atmos', label: T('大气', 'Atmosphere'), desc: T('成分与气压', 'Composition and pressure') }
-    ];
-    var tablist = h('div', { class: 'tabs cmp-tabs', role: 'tablist', 'aria-label': T('行星对比维度', 'Planet comparison dimensions') });
-    var tabBtn = {};
-    var panels = {};
-    var panelWrap = h('div', { class: 'cmp-panels' });
+    /* ============================================================
+     * 选择器：A 左、B 右
+     * ============================================================ */
+    var sel = h('div', { class: 'cmp-sel' });
+    var rows = {};
 
-    function setTab(id, focus) {
-      C.tab = id;
-      for (var i = 0; i < TABS.length; i++) {
-        var t = TABS[i];
-        var on = t.id === id;
-        var b = tabBtn[t.id];
-        b.classList.toggle('is-on', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-        b.tabIndex = on ? 0 : -1;
-        if (panels[t.id]) panels[t.id].hidden = !on;
-        if (on && focus) b.focus();
-      }
-    }
-
-    for (var ti = 0; ti < TABS.length; ti++) {
-      (function (t) {
-        var b = h('button', {
-          class: 'tab cmp-tab',
-          type: 'button',
-          role: 'tab',
-          id: 'cmp-tab-' + t.id,
-          'aria-controls': 'cmp-panel-' + t.id,
-          'aria-selected': 'false'
-        }, [h('span', { text: t.label }), h('small', { text: t.desc })]);
-        b.addEventListener('click', function () { setTab(t.id, false); });
-        b.addEventListener('keydown', function (ev) {
-          var idx = -1;
-          for (var i = 0; i < TABS.length; i++) if (TABS[i].id === t.id) idx = i;
-          if (ev.key === 'ArrowRight') {
-            ev.preventDefault();
-            setTab(TABS[(idx + 1) % TABS.length].id, true);
-          } else if (ev.key === 'ArrowLeft') {
-            ev.preventDefault();
-            setTab(TABS[(idx + TABS.length - 1) % TABS.length].id, true);
-          } else if (ev.key === 'Home') {
-            ev.preventDefault();
-            setTab(TABS[0].id, true);
-          } else if (ev.key === 'End') {
-            ev.preventDefault();
-            setTab(TABS[TABS.length - 1].id, true);
-          }
-        });
-        tabBtn[t.id] = b;
-        tablist.appendChild(b);
-      })(TABS[ti]);
-    }
-
-    /* ---------- 行星选择器（复用） ---------- */
-    function planetChips(currentId, onPick, label) {
-      var row = h('div', { class: 'cmp-planets', role: 'group', 'aria-label': label });
-      var map = {};
+    function buildRow(side) {
+      var label = side === 'a' ? T('左', 'Left') : T('右', 'Right');
+      var row = h('div', { class: 'cmp-sel-row' });
+      var key = h('span', { class: 'cmp-sel-key u-mono', text: side.toUpperCase() });
+      key.setAttribute('aria-hidden', 'true');
+      var group = h('div', {
+        class: 'cmp-planets', role: 'group',
+        'aria-label': label + T('侧行星选择', ' planet')
+      });
+      var chips = {};
       for (var i = 0; i < PLANETS.length; i++) {
         (function (p) {
           var b = h('button', {
-            class: 'chip cmp-chip' + (p.id === currentId ? ' is-on' : ''),
+            class: 'chip cmp-chip',
             type: 'button',
-            'aria-pressed': p.id === currentId ? 'true' : 'false',
-            'aria-label': T(p.name + '，直径 ' + num(p.diameterKm) + ' 公里', p.name + ', ' + num(p.diameterKm) + ' km across'),
+            'aria-pressed': 'false',
+            title: p.en,
             text: p.name
           });
-          b.addEventListener('click', function () { onPick(p.id, map); });
-          map[p.id] = b;
-          row.appendChild(b);
+          b.addEventListener('click', function () { pick(side, p.id); });
+          chips[p.id] = b;
+          group.appendChild(b);
         })(PLANETS[i]);
       }
-      return { row: row, map: map };
+      row.appendChild(key);
+      row.appendChild(group);
+      sel.appendChild(row);
+      rows[side] = { row: row, group: group, chips: chips, key: key };
     }
 
-    function syncChips(map, id) {
-      for (var k in map) {
-        if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
-        var on = k === id;
-        map[k].classList.toggle('is-on', on);
-        map[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+    buildRow('a');
+    buildRow('b');
+
+    var swapBtn = h('button', {
+      class: 'cmp-swap', type: 'button',
+      'aria-label': T('交换左右行星', 'Swap planets'),
+      title: T('交换左右', 'Swap'),
+      text: '⇄'
+    });
+    swapBtn.addEventListener('click', function () {
+      var tmp = C.a; C.a = C.b; C.b = tmp;
+      render();
+    });
+    sel.appendChild(swapBtn);
+
+    function pick(side, id) {
+      if (side === 'a') {
+        C.a = id;
+        if (C.b === id) C.b = (id === 'jupiter') ? 'earth' : 'mars';
+      } else {
+        C.b = id;
+        if (C.a === id) C.a = (id === 'jupiter') ? 'earth' : 'mars';
+      }
+      render();
+    }
+
+    function syncChips() {
+      for (var side in rows) {
+        if (!Object.prototype.hasOwnProperty.call(rows, side)) continue;
+        var chips = rows[side].chips;
+        var cur = side === 'a' ? C.a : C.b;
+        for (var id in chips) {
+          if (!Object.prototype.hasOwnProperty.call(chips, id)) continue;
+          var on = id === cur;
+          chips[id].classList.toggle('is-on', on);
+          chips[id].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        var p = byId(cur, PLANETS);
+        setText(rows[side].key, side.toUpperCase());
+        rows[side].key.title = p ? p.name : '';
       }
     }
 
     /* ============================================================
-     * 面板 1 · 大小
+     * 读数 1 · 直径
      * ============================================================ */
-    var sizePanel = h('section', {
-      class: 'cmp-panel cmp-size-panel', id: 'cmp-panel-size', role: 'tabpanel', 'aria-labelledby': 'cmp-tab-size'
-    });
-    var sizePick = planetChips(C.planet, function (id, map) {
-      C.planet = id;
-      syncChips(map, id);
-      renderSize();
-    }, T('选择要对比的行星', 'Choose a planet to compare'));
-    var sizeSvg = svg('svg', { class: 'cmp-size-svg', viewBox: '0 0 760 412', role: 'img', 'aria-label': '' });
-    var earthCircle = svg('circle', { cx: 220, cy: 200, r: 100, class: 'cmp-circle cmp-circle-earth' });
-    var otherCircle = svg('circle', { cx: 545, cy: 200, r: 60, class: 'cmp-circle cmp-circle-other' });
-    var earthLabel = svg('text', { x: 220, y: 378, class: 'cmp-circle-label', 'text-anchor': 'middle' });
-    var otherLabel = svg('text', { x: 545, y: 378, class: 'cmp-circle-label', 'text-anchor': 'middle' });
-    var earthSub = svg('text', { x: 220, y: 400, class: 'cmp-circle-sub', 'text-anchor': 'middle' });
-    var otherSub = svg('text', { x: 545, y: 400, class: 'cmp-circle-sub', 'text-anchor': 'middle' });
-    sizeSvg.appendChild(earthCircle);
-    sizeSvg.appendChild(otherCircle);
-    sizeSvg.appendChild(earthLabel);
-    sizeSvg.appendChild(otherLabel);
-    sizeSvg.appendChild(earthSub);
-    sizeSvg.appendChild(otherSub);
-
-    var sizeCap = h('figcaption', { class: 'cmp-size-cap' });
-    var sizePanelBody = h('div', { class: 'cmp-panel-body' }, [
-      sizePick.row,
-      h('figure', { class: 'cmp-size' }, [sizeSvg, sizeCap])
+    var sizeBlock = h('section', { class: 'cmp-block' });
+    var sizeTitle = h('h3', { class: 'cmp-block-title', text: T('直径', 'Diameter') });
+    var sizeLines = [];
+    var barA = h('i', { class: 'cmp-bar-fill' });
+    var barB = h('i', { class: 'cmp-bar-fill' });
+    var sizeBars = h('div', { class: 'cmp-bars', 'aria-hidden': 'true' }, [
+      h('div', { class: 'cmp-bars-row' }, [h('span', { class: 'cmp-bars-tag u-mono', text: 'A' }), h('div', { class: 'cmp-bar-track' }, [barA])]),
+      h('div', { class: 'cmp-bars-row' }, [h('span', { class: 'cmp-bars-tag u-mono', text: 'B' }), h('div', { class: 'cmp-bar-track' }, [barB])])
     ]);
-    sizePanel.appendChild(sizePanelBody);
-
-    function renderSize() {
-      var p = byId(C.planet, PLANETS) || EARTH;
-      if (!p) return;
-      var ratio = p.diameterKm / EARTH_D;
-      var maxRatio = Math.max(1, ratio);
-      var R = 150 / maxRatio;
-      var rEarth = R;
-      var rOther = R * ratio;
-      earthCircle.setAttribute('r', rEarth.toFixed(2));
-      otherCircle.setAttribute('r', rOther.toFixed(2));
-      setText(earthLabel, T('地球', 'Earth'));
-      setText(otherLabel, p.name);
-      setText(earthSub, num(EARTH_D) + ' km');
-      setText(otherSub, num(p.diameterKm) + ' km');
-      var cap = p.id === 'earth'
-        ? T('地球与自身对比：直径 ' + num(p.diameterKm) + ' km。', 'Earth compared with itself: ' + num(p.diameterKm) + ' km across.')
-        : T(p.name + '直径 ' + num(p.diameterKm) + ' km，是地球的 ' + ratio.toFixed(2) + ' 倍。', p.name + ': ' + num(p.diameterKm) + ' km across — ' + ratio.toFixed(2) + '× Earth’s diameter.');
-      setText(sizeCap, cap);
-      sizeSvg.setAttribute('aria-label', T('地球与' + p.name + '的直径比例示意，' + cap, 'Diameter ratio of Earth and ' + p.name + ': ' + cap));
+    var sizeNote = h('p', { class: 'cmp-note u-dim' });
+    for (var sl = 0; sl < 2; sl++) {
+      sizeLines.push(h('div', { class: 'cmp-line' }, [
+        h('span', { class: 'cmp-name' }),
+        h('b', { class: 'cmp-num u-mono' })
+      ]));
     }
+    var sizeFacts = h('p', { class: 'cmp-facts u-mono' });
+    sizeBlock.appendChild(sizeTitle);
+    for (var si = 0; si < sizeLines.length; si++) sizeBlock.appendChild(sizeLines[si]);
+    sizeBlock.appendChild(sizeNote);
+    sizeBlock.appendChild(sizeBars);
+    sizeBlock.appendChild(sizeFacts);
 
     /* ============================================================
-     * 面板 2 · 重力
+     * 读数 2 · 重力与重量
      * ============================================================ */
-    var gravityPanel = h('section', {
-      class: 'cmp-panel cmp-gravity-panel', id: 'cmp-panel-gravity', role: 'tabpanel', 'aria-labelledby': 'cmp-tab-gravity'
-    });
-    var maxG = 0;
-    for (var gi = 0; gi < PLANETS.length; gi++) maxG = Math.max(maxG, PLANETS[gi].gravity);
-
     var massInput = h('input', {
       class: 'cmp-mass-input u-mono', id: 'cmp-mass', type: 'number',
       min: '1', max: '300', step: '1', value: String(C.massKg), inputmode: 'decimal'
     });
     massInput.setAttribute('aria-label', T('输入体重，单位千克', 'Enter mass in kilograms'));
+
+    var gBlock = h('section', { class: 'cmp-block' });
+    var gTitle = h('h3', { class: 'cmp-block-title', text: T('表面重力与重量', 'Surface gravity and weight') });
     var massRow = h('div', { class: 'cmp-mass-row' }, [
-      h('label', { class: 'u-mono', 'for': 'cmp-mass', text: T('体重（质量）', 'Mass') }),
-      h('span', { class: 'cmp-mass-wrap' }, [massInput, h('span', { class: 'u-mono', text: 'kg' })]),
-      h('span', { class: 'u-dim cmp-mass-hint', text: T('质量在哪儿都一样，重量会变。', 'Mass is the same everywhere; weight changes.') })
+      h('label', { class: 'u-mono', 'for': 'cmp-mass', text: T('体重', 'Mass') }),
+      h('span', { class: 'cmp-mass-wrap' }, [massInput, h('span', { class: 'u-mono', text: 'kg' })])
     ]);
-    massInput.value = String(C.massKg);
-
     var gRows = [];
-    var gList = h('div', { class: 'cmp-g-list' });
-    for (var pj = 0; pj < PLANETS.length; pj++) {
-      (function (p) {
-        var fill = h('i', { class: 'bar-fill cmp-g-fill' });
-        var track = h('div', { class: 'bar-track cmp-g-track' }, [fill]);
-        var gv = h('span', { class: 'cmp-g-val u-mono' });
-        var wv = h('span', { class: 'cmp-g-weight u-mono' });
-        var row = h('div', { class: 'bar-row cmp-g-row' + (p.id === 'earth' ? ' is-earth' : '') }, [
-          h('span', { class: 'cmp-g-name', text: p.name }),
-          track,
-          gv,
-          wv
-        ]);
-        gRows.push({ p: p, fill: fill, gv: gv, wv: wv });
-        gList.appendChild(row);
-      })(PLANETS[pj]);
+    var gList = h('div', { class: 'cmp-weights' });
+    for (var gi = 0; gi < 2; gi++) {
+      var gFill = h('i', { class: 'cmp-bar-fill' });
+      var gTrack = h('div', { class: 'cmp-bar-track' }, [gFill]);
+      var gTag = h('span', { class: 'cmp-weight-tag u-mono' });
+      var gName = h('span', { class: 'cmp-name' });
+      var gVal = h('span', { class: 'cmp-num u-mono' });
+      var gWeight = h('span', { class: 'cmp-weight-val u-mono' });
+      var gLine = h('div', { class: 'cmp-weight' }, [
+        h('div', { class: 'cmp-weight-head' }, [gTag, gName, gVal]),
+        gTrack,
+        gWeight
+      ]);
+      gRows.push({ fill: gFill, name: gName, val: gVal, weight: gWeight, tag: gTag });
+      gList.appendChild(gLine);
     }
-    var gSum = h('p', { class: 'cmp-g-sum' });
-    var gNote = h('p', { class: 'u-dim cmp-g-note', text: T('重量 = 质量 × 表面重力。1 千克力（kgf）= 9.807 N，就是地球上 1 千克质量受到的重量。', 'Weight = mass × surface gravity. 1 kilogram-force (kgf) = 9.807 N — the weight of a 1 kg mass on Earth.') });
-    gravityPanel.appendChild(h('div', { class: 'cmp-panel-body' }, [
-      massRow,
-      h('div', { class: 'cmp-g-scale u-mono', 'aria-hidden': 'true' }, [
-        h('span', { text: '0 m/s²' }), h('span', { text: maxG.toFixed(1) + ' m/s²' })
-      ]),
-      gList,
-      gSum,
-      gNote
-    ]));
+    var gSum = h('p', { class: 'cmp-note' });
+    gBlock.appendChild(gTitle);
+    gBlock.appendChild(massRow);
+    gBlock.appendChild(gList);
+    gBlock.appendChild(gSum);
 
-    function renderGravity() {
-      var m = C.massKg;
-      for (var i = 0; i < gRows.length; i++) {
+    /* ============================================================
+     * 读数 3 · 大气
+     * ============================================================ */
+    var atmoBlock = h('section', { class: 'cmp-block' });
+    var atmoTitle = h('h3', { class: 'cmp-block-title', text: T('大气成分', 'Atmosphere') });
+    var atmoRows = [];
+    var atmoList = h('div', { class: 'cmp-atmo-rows' });
+    for (var ai = 0; ai < 2; ai++) {
+      var aName = h('span', { class: 'cmp-name' });
+      var aMain = h('span', { class: 'cmp-atmo-main u-mono' });
+      atmoRows.push({ name: aName, main: aMain });
+      atmoList.appendChild(h('div', { class: 'cmp-atmo-row' }, [aName, aMain]));
+    }
+    var atmoNote = h('p', { class: 'cmp-note u-dim', text: T('百分比为体积比。气压与成分来自 NASA 行星事实页。', 'Percentages by volume. Pressure and composition from NASA planetary fact sheets.') });
+    atmoBlock.appendChild(atmoTitle);
+    atmoBlock.appendChild(atmoList);
+    atmoBlock.appendChild(atmoNote);
+
+    /* ---------- 组装 ---------- */
+    var read = h('div', { class: 'cmp-read' }, [sizeBlock, gBlock, atmoBlock]);
+    var foot = h('p', { class: 'cmp-foot u-dim', text: T('拖动旋转 · 滚轮缩放 · ←/→ 转向 · +/- 缩放 · Esc 复位', 'Drag to rotate · wheel to zoom · ←/→ turn · +/- zoom · Esc resets') });
+
+    root.appendChild(head);
+    root.appendChild(sel);
+    root.appendChild(read);
+    root.appendChild(foot);
+    el.appendChild(root);
+
+    /* ============================================================
+     * 渲染
+     * ============================================================ */
+    function renderSize(pa, pb) {
+      var dA = pa.diameterKm, dB = pb.diameterKm;
+      var maxD = Math.max(dA, dB);
+      setText(sizeLines[0].firstChild, pa.name + T('（A）', ' (A)'));
+      setText(sizeLines[1].firstChild, pb.name + T('（B）', ' (B)'));
+      setText(sizeLines[0].lastChild, fmtKm(dA));
+      setText(sizeLines[1].lastChild, fmtKm(dB));
+      barA.style.width = (dA / maxD * 100).toFixed(1) + '%';
+      barB.style.width = (dB / maxD * 100).toFixed(1) + '%';
+
+      var big = dA >= dB ? pa : pb;
+      var small = dA >= dB ? pb : pa;
+      var ratio = Math.max(dA, dB) / Math.min(dA, dB);
+      var cap = ratio < 1.01
+        ? T('两颗行星直径相同。', 'The two planets are the same size.')
+        : T(big.name + '的直径是' + small.name + '的 ' + ratio.toFixed(2) + ' 倍。',
+            big.en + ' is ' + ratio.toFixed(2) + '× wider than ' + small.en + '.');
+      setText(sizeNote, cap + T(' 3D 球体按真实直径线性缩放，不做放大处理。', ' The 3D spheres use the true linear diameter ratio.'));
+      setText(sizeFacts, T(
+        '自转 ' + fmtHours(pa.dayHours) + ' · 公转 ' + fmtDays(pa.yearDays) + ' · 卫星 ' + pa.moons + ' 颗 · 平均 ' + pa.tempAvgC + ' °C',
+        'Rotation ' + fmtHours(pa.dayHours) + ' · orbit ' + fmtDays(pa.yearDays) + ' · moons ' + pa.moons + ' · mean ' + pa.tempAvgC + ' °C'
+      ));
+      sizeFacts.setAttribute('title', T(
+        pa.name + '：' + fmtHours(pa.dayHours) + '自转，' + fmtDays(pa.yearDays) + '公转；' +
+        pb.name + '：' + fmtHours(pb.dayHours) + '自转，' + fmtDays(pb.yearDays) + '公转',
+        pa.en + ': ' + fmtHours(pa.dayHours) + ' rotation, ' + fmtDays(pa.yearDays) + ' orbit; ' +
+        pb.en + ': ' + fmtHours(pb.dayHours) + ' rotation, ' + fmtDays(pb.yearDays) + ' orbit'
+      ));
+    }
+
+    function renderGravity(pa, pb) {
+      var maxG = Math.max(pa.gravity, pb.gravity);
+      var pair = [pa, pb];
+      for (var i = 0; i < 2; i++) {
+        var p = pair[i];
         var r = gRows[i];
-        var pct = (r.p.gravity / maxG) * 100;
-        r.fill.style.width = pct.toFixed(1) + '%';
-        setText(r.gv, r.p.gravity.toFixed(2) + ' m/s²');
-        var w = m * r.p.gravity;
-        setText(r.wv, num(w.toFixed(0)) + ' N · ' + (w / G0).toFixed(1) + ' kgf');
+        setText(r.tag, i === 0 ? 'A' : 'B');
+        setText(r.name, p.name);
+        setText(r.val, p.gravity.toFixed(2) + ' m/s²');
+        r.fill.style.width = (p.gravity / maxG * 100).toFixed(1) + '%';
+        var w = C.massKg * p.gravity;
+        setText(r.weight, T('在' + p.name + '上：' + num(Math.round(w)) + ' N（' + (w / G0).toFixed(1) + ' kgf）',
+          'On ' + p.en + ': ' + num(Math.round(w)) + ' N (' + (w / G0).toFixed(1) + ' kgf)'));
       }
-      var mars = byId('mars', PLANETS);
-      var planet = byId(C.planet, PLANETS);
-      var a = planet || mars || EARTH;
-      var wn = m * a.gravity;
-      var line = T('在' + a.name + '上，' + m + ' kg 的体重是 ' + num(wn.toFixed(0)) + ' N（' + (wn / G0).toFixed(1) + ' kgf）', 'On ' + a.name + ', a mass of ' + m + ' kg weighs ' + num(wn.toFixed(0)) + ' N (' + (wn / G0).toFixed(1) + ' kgf)');
-      if (mars && a.id !== 'mars') {
-        line += T('；同样质量在火星上是 ' + num((m * mars.gravity).toFixed(0)) + ' N。', '; the same mass weighs ' + num((m * mars.gravity).toFixed(0)) + ' N on Mars.');
-      } else {
-        line += T('。', '.');
+      var earthKg = C.massKg * G0;
+      setText(gSum, T(
+        '同样 ' + C.massKg + ' kg 的质量：在' + pa.name + '上 ' + num(Math.round(C.massKg * pa.gravity)) +
+        ' N，在' + pb.name + '上 ' + num(Math.round(C.massKg * pb.gravity)) +
+        ' N。重量 = 质量 × 表面重力；1 kgf = 9.807 N，即地球上 ' + C.massKg + ' kg 的读数 ' + num(Math.round(earthKg)) + ' N。',
+        'The same ' + C.massKg + ' kg mass weighs ' + num(Math.round(C.massKg * pa.gravity)) + ' N on ' + pa.en +
+        ' and ' + num(Math.round(C.massKg * pb.gravity)) + ' N on ' + pb.en +
+        '. Weight = mass × surface gravity; 1 kgf = 9.807 N, the weight of ' + C.massKg + ' kg on Earth.'
+      ));
+    }
+
+    function renderAtmo(pa, pb) {
+      var pair = [pa, pb];
+      for (var i = 0; i < 2; i++) {
+        var p = pair[i];
+        var list = p.atmosphere || [];
+        setText(atmoRows[i].name, p.name);
+        if (!list.length) {
+          setText(atmoRows[i].main, T('几乎无大气（外逸层）', 'Almost none (exosphere)'));
+          continue;
+        }
+        var parts = [];
+        for (var k = 0; k < list.length && k < 3; k++) {
+          var it = list[k];
+          parts.push(it.name + ' ' + (it.pct < 1 ? it.pct.toFixed(3) : it.pct.toFixed(2)) + '%');
+        }
+        setText(atmoRows[i].main, parts.join(' · '));
       }
-      setText(gSum, line);
+    }
+
+    function render() {
+      syncChips();
+      var pa = byId(C.a, PLANETS) || EARTH;
+      var pb = byId(C.b, PLANETS) || EARTH;
+      if (!pa || !pb) return;
+      renderSize(pa, pb);
+      renderGravity(pa, pb);
+      renderAtmo(pa, pb);
     }
 
     massInput.addEventListener('input', function () {
       var v = parseFloat(massInput.value);
       if (!isFinite(v) || v <= 0) return;
       C.massKg = Math.min(300, Math.max(1, Math.round(v)));
-      renderGravity();
+      render();
     });
     massInput.addEventListener('change', function () {
       massInput.value = String(C.massKg);
+      render();
     });
 
-    /* ============================================================
-     * 面板 3 · 大气
-     * ============================================================ */
-    var atmosPanel = h('section', {
-      class: 'cmp-panel cmp-atmos-panel', id: 'cmp-panel-atmos', role: 'tabpanel', 'aria-labelledby': 'cmp-tab-atmos'
-    });
-    var ATMO_COLORS = ['#288BFF', '#1C67E3', '#0B3D91', '#B9B9BB', '#959599', '#444447'];
-    var atmoPick = planetChips(C.atmo, function (id, map) {
-      C.atmo = id;
-      syncChips(map, id);
-      renderAtmo();
-    }, T('选择要查看大气的行星', 'Choose a planet to view its atmosphere'));
-
-    var atmoBarEl = h('div', { class: 'cmp-atmo-bar', 'aria-hidden': 'true' });
-    var atmoSegs = [];
-    for (var si = 0; si < 6; si++) {
-      var seg = h('i', { class: 'cmp-atmo-seg' });
-      seg.style.background = ATMO_COLORS[si];
-      atmoSegs.push(seg);
-      atmoBarEl.appendChild(seg);
-    }
-    var atmoLegend = h('ul', { class: 'legend cmp-atmo-legend' });
-    var atmoLegendRows = [];
-    for (var li = 0; li < 6; li++) {
-      var sw = h('i', { class: 'cmp-atmo-swatch', 'aria-hidden': 'true' });
-      sw.style.background = ATMO_COLORS[li];
-      var nm = h('span', { class: 'cmp-atmo-name' });
-      var pc = h('span', { class: 'cmp-atmo-pct u-mono' });
-      var lrow = h('li', { class: 'legend-item' }, [sw, nm, pc]);
-      atmoLegendRows.push({ li: lrow, nm: nm, pc: pc });
-      atmoLegend.appendChild(lrow);
-    }
-    var atmoTitle = h('p', { class: 'cmp-atmo-title u-mono' });
-    var atmoNote = h('p', { class: 'u-dim cmp-atmo-note' });
-    var atmoTable = h('p', { class: 'cmp-atmo-facts u-dim' });
-
-    atmosPanel.appendChild(h('div', { class: 'cmp-panel-body' }, [
-      atmoPick.row,
-      atmoTitle,
-      atmoBarEl,
-      atmoLegend,
-      atmoNote,
-      atmoTable
-    ]));
-
-    function renderAtmo() {
-      var p = byId(C.atmo, PLANETS);
-      if (!p) return;
-      var list = p.atmosphere || [];
-      var total = 0;
-      for (var i = 0; i < list.length; i++) total += list[i].pct;
-      var shown = list.slice(0, 6);
-      var used = 0;
-      for (var s2 = 0; s2 < atmoSegs.length; s2++) {
-        var item = shown[s2];
-        if (!item) {
-          atmoSegs[s2].style.display = 'none';
-          atmoLegendRows[s2].li.hidden = true;
-          continue;
-        }
-        used += item.pct;
-        atmoSegs[s2].style.display = '';
-        atmoSegs[s2].style.width = (item.pct / total * 100).toFixed(2) + '%';
-        atmoLegendRows[s2].li.hidden = false;
-        setText(atmoLegendRows[s2].nm, item.name);
-        setText(atmoLegendRows[s2].pc, (item.pct < 1 ? item.pct.toFixed(3) : item.pct.toFixed(2)) + '%');
-      }
-      setText(atmoTitle, T(p.name + '（' + p.en + '）大气成分 · 合计 ' + total.toFixed(2) + '%', p.name + ' atmosphere · ' + total.toFixed(2) + '% total'));
-      setText(atmoNote, p.atmosphereNote || T('本数据表暂无该行星的气压说明。', 'No surface-pressure note for this planet in the dataset.'));
-      var earthTxt = T('地球：氮 78.08%、氧 20.95%，其余为氩与二氧化碳等。', 'Earth’s air: 78.08% nitrogen, 20.95% oxygen; argon, carbon dioxide and other gases make up the rest.');
-      var jupiter = byId('jupiter', PLANETS);
-      var extra = p.id === 'earth' ? '' : T('对照 ' + earthTxt, 'For comparison — ' + earthTxt);
-      if (p.id !== 'earth' && jupiter && p.id !== 'jupiter') {
-        extra += T(' 木星、土星则以氢、氦为主。', ' Jupiter and Saturn are mostly hydrogen and helium.');
-      }
-      if (p.moons === 0 && p.id === 'mercury') extra = T('水星几乎没有大气，严格说是外逸层。', 'Mercury has almost no atmosphere — strictly speaking, only an exosphere.');
-      setText(atmoTable, extra);
-    }
-
-    /* ---------- 组装 ---------- */
-    panels.size = sizePanel;
-    panels.gravity = gravityPanel;
-    panels.atmos = atmosPanel;
-    panelWrap.appendChild(sizePanel);
-    panelWrap.appendChild(gravityPanel);
-    panelWrap.appendChild(atmosPanel);
-
-    root.appendChild(head);
-    root.appendChild(tablist);
-    root.appendChild(panelWrap);
-    el.appendChild(root);
-
-    setTab(C.tab, false);
-    renderSize();
-    renderGravity();
-    renderAtmo();
+    render();
 
     return {
       update: function (p, o) {
         root.style.setProperty('--o', String(o));
       },
       reset: function () {
-        C.planet = 'mars';
-        C.atmo = 'venus';
+        C.a = 'earth';
+        C.b = 'mars';
         C.massKg = 60;
         massInput.value = '60';
-        syncChips(sizePick.map, C.planet);
-        syncChips(atmoPick.map, C.atmo);
-        setTab('size', false);
-        renderSize();
-        renderGravity();
-        renderAtmo();
+        render();
       }
     };
   });

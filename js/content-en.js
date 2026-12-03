@@ -132,7 +132,7 @@
       { v: '96.5', u: '%', l: 'Carbon dioxide in the Venusian atmosphere' },
       { v: '0.6', u: '%', l: "Mars pressure relative to Earth's" }
     ],
-    hint: 'Switch the three tabs · Enter a weight to read it on each planet · ←/→ switches tabs'
+    hint: 'Pick one planet on each side · Drag to rotate, wheel to zoom · Enter a weight to read both'
   });
 
   /* ============================================================

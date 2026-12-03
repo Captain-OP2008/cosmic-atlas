@@ -414,7 +414,7 @@
   gap: 4px;
   padding: 3px 6px;
   border: 1px solid var(--carbon-60, #58585B);
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.35);
   color: var(--carbon-10, #E3E3E3);
   font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -496,7 +496,7 @@
   gap: 4px;
   padding: 3px 6px;
   border: 1px solid var(--carbon-70, #444447);
-  border-radius: 2px;
+  border-radius: 0;
   background: transparent;
   color: var(--carbon-10, #E3E3E3);
   font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -696,7 +696,7 @@
   gap: 5px;
   padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.55);
   color: var(--spacesuit-white, #fff);
   font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -1134,382 +1134,410 @@
   line-height: 1.65;
 }
 
-/* ---------------- 04 对比实验室 ---------------- */
-.cmp-lab {
-  width: 100%;
-  max-width: 100%;
-  color: var(--spacesuit-white, #fff);
-  font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
+/* ---------------- 03 行星对比实验室（3D 章） ---------------- */
+/* 3D 两球横跨画面中上部，控制台是贴底的横向面板：
+   左列选星，右列三块读数；窄屏收成单列可滚动。 */
+.ch-compare .ch-widget {
+  z-index: 45;
 }
 
-.ch-compare .ch-inner .ch-widget {
-  max-width: 680px;
+/* 03 章正文比其它 3D 章长（六段 + 数据卡），文案栏自己滚、底部给面板让位。
+   注意 ch-inner 是 flex 居中，这里必须自己钉到顶部，否则长文案会压进面板。 */
+.ch-compare .ch-copy {
+  align-self: flex-start;
+  margin-top: 0;
+  /* 面板贴底占 40vh，文案从内边距顶往下算，留 150px 给标题行与面板顶之间的呼吸 */
+  max-height: calc(60vh - 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 10px;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--carbon-60, #58585B) transparent;
+}
+
+.cmp-lab {
+  position: absolute;
+  left: clamp(20px, 4vw, 72px);
+  right: clamp(20px, 4vw, 72px);
+  bottom: 14px;
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 2px 22px;
+  align-items: start;
+  max-height: 40vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 8px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid var(--carbon-70, #444447);
+  pointer-events: auto;
+  color: var(--spacesuit-white, #fff);
+  font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
+  scrollbar-width: thin;
+  scrollbar-color: var(--carbon-60, #58585B) transparent;
 }
 
 .cmp-head {
-  margin-bottom: 12px;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-bottom: 2px;
+}
+
+.cmp-head .u-kicker {
+  margin: 0;
 }
 
 .cmp-guide {
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
-.cmp-tabs.tabs {
-  display: flex;
-  gap: 0;
-  border-bottom: 1px solid var(--carbon-70, #444447);
-  margin-bottom: 16px;
-}
-
-.cmp-tab.tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--carbon-40, #959599);
-  font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: color 120ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
-              border-color 120ms var(--ease-out, cubic-bezier(.16, 1, .3, 1));
-}
-
-.cmp-tab.tab small {
-  font-family: var(--font-mono, "DM Mono", monospace);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--carbon-50, #717173);
-}
-
-.cmp-tab.tab:hover {
-  color: var(--spacesuit-white, #fff);
-}
-
-.cmp-tab.tab.is-on {
-  color: var(--spacesuit-white, #fff);
-  border-bottom-color: var(--nasa-blue, #1C67E3);
-}
-
-.cmp-tab.tab.is-on small {
-  color: var(--nasa-blue-tint, #288BFF);
-}
-
-.cmp-panels {
+/* ---------- 选择器 ---------- */
+.cmp-sel {
   position: relative;
+  padding: 6px 24px 4px 0;
+  border-top: 1px solid var(--carbon-70, #444447);
 }
 
-.cmp-panel[hidden] {
-  display: none;
+.cmp-sel-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
 }
 
-.cmp-panel-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.cmp-sel-row + .cmp-sel-row {
+  margin-top: 6px;
+}
+
+.cmp-sel-key {
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--nasa-blue-tint, #288BFF);
 }
 
 .cmp-planets {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 3px;
 }
 
 .cmp-planets .cmp-chip {
-  min-height: 30px;
-  padding: 4px 10px;
-  border: 1px solid var(--carbon-70, #444447);
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.42);
-  color: var(--carbon-20, #D1D1D1);
   font-family: var(--font-ui, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.1;
+  padding: 3px 5px;
+  border: 1px solid var(--carbon-70, #444447);
+  border-radius: 0;
+  background: transparent;
+  color: var(--carbon-20, #D1D1D1);
   cursor: pointer;
-  transition: border-color 120ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
-              color 120ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)),
-              background-color 120ms var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  transition: background 120ms cubic-bezier(.16, 1, .3, 1),
+              border-color 120ms cubic-bezier(.16, 1, .3, 1),
+              color 120ms cubic-bezier(.16, 1, .3, 1);
 }
 
 .cmp-planets .cmp-chip:hover {
-  border-color: var(--nasa-blue-tint, #288BFF);
+  border-color: var(--carbon-40, #959599);
   color: var(--spacesuit-white, #fff);
 }
 
 .cmp-planets .cmp-chip.is-on {
+  background: var(--nasa-blue, #1C67E3);
   border-color: var(--nasa-blue, #1C67E3);
-  background: var(--nasa-blue-shade, #0B3D91);
   color: var(--spacesuit-white, #fff);
 }
 
-/* 大小 */
-.cmp-size {
-  margin: 0;
-  padding: 8px 0 0;
-  border: 1px solid var(--carbon-80, #2E2E32);
-  background: rgba(0, 0, 0, 0.34);
-}
-
-.cmp-size-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 340px;
-}
-
-.cmp-circle {
-  stroke-width: 1;
-}
-
-.cmp-circle-earth {
-  fill: rgba(28, 103, 227, 0.55);
-  stroke: var(--nasa-blue-tint, #288BFF);
-}
-
-.cmp-circle-other {
-  fill: rgba(185, 185, 187, 0.2);
-  stroke: var(--carbon-40, #959599);
-}
-
-.cmp-circle-label {
-  fill: var(--spacesuit-white, #fff);
-  font-family: var(--font-display, "Public Sans", "PingFang SC", "Microsoft YaHei", sans-serif);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.cmp-circle-sub {
-  fill: var(--carbon-40, #959599);
-  font-family: var(--font-mono, "DM Mono", monospace);
+.cmp-swap {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.cmp-size-cap {
-  margin: 0;
-  padding: 10px 14px 12px;
-  border-top: 1px solid var(--carbon-80, #2E2E32);
-  font-size: 13px;
-  line-height: 1.7;
+  line-height: 1;
+  border: 1px solid var(--carbon-70, #444447);
+  border-radius: 0;
+  background: transparent;
   color: var(--carbon-20, #D1D1D1);
+  cursor: pointer;
+  transition: border-color 120ms cubic-bezier(.16, 1, .3, 1);
 }
 
-/* 重力 */
-.cmp-mass-row {
+.cmp-swap:hover {
+  border-color: var(--nasa-blue-tint, #288BFF);
+  color: var(--spacesuit-white, #fff);
+}
+
+/* ---------- 读数：底部面板右侧三栏 ---------- */
+.cmp-read {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1.05fr 1.2fr 1fr;
+  gap: 0 22px;
+  align-items: start;
+}
+
+.cmp-block {
+  padding: 6px 0 6px 18px;
+  border-left: 1px solid var(--carbon-80, #2E2E32);
+}
+
+.cmp-read .cmp-block:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cmp-block-title {
+  margin: 0 0 3px;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--carbon-30, #B9B9BB);
+  white-space: nowrap;
+}
+
+.cmp-line {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--carbon-80, #2E2E32);
-  background: rgba(0, 0, 0, 0.34);
-  font-size: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.cmp-name {
+  color: var(--carbon-10, #E3E3E3);
+  white-space: nowrap;
+}
+
+.cmp-num {
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--spacesuit-white, #fff);
+  white-space: nowrap;
+}
+
+.cmp-note {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--carbon-30, #B9B9BB);
+}
+
+.cmp-facts {
+  margin: 4px 0 0;
+  font-size: 9.5px;
+  line-height: 1.55;
   color: var(--carbon-40, #959599);
 }
 
+.cmp-bars {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.cmp-bars-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.cmp-bars-tag {
+  font-size: 9.5px;
+  color: var(--carbon-40, #959599);
+}
+
+.cmp-bar-track {
+  height: 3px;
+  background: var(--carbon-80, #2E2E32);
+}
+
+.cmp-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--nasa-blue, #1C67E3);
+  transition: width 320ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.cmp-bars-row:first-child .cmp-bar-fill {
+  background: var(--nasa-blue-tint, #288BFF);
+}
+
+/* 体重 */
+.cmp-mass-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
 .cmp-mass-row > label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--carbon-30, #B9B9BB);
 }
 
 .cmp-mass-wrap {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--spacesuit-white, #fff);
+  align-items: baseline;
+  gap: 4px;
 }
 
 .cmp-mass-input {
-  width: 78px;
-  height: 32px;
-  padding: 4px 8px;
-  border: 1px solid var(--carbon-60, #58585B);
-  border-radius: 2px;
-  background: var(--carbon-black, #000);
+  width: 62px;
+  padding: 3px 5px;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
+  font-size: 12px;
   color: var(--spacesuit-white, #fff);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--carbon-70, #444447);
+  border-radius: 2px;
 }
 
 .cmp-mass-input:focus-visible {
   outline: 2px solid var(--nasa-blue-tint, #288BFF);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
-.cmp-mass-hint {
-  flex: 1 1 200px;
-  min-width: 0;
-  font-size: 11px;
+.cmp-mass-wrap > span {
+  font-size: 10.5px;
+  color: var(--carbon-30, #B9B9BB);
 }
 
-.cmp-g-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--carbon-50, #717173);
-}
-
-.cmp-g-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cmp-g-row.bar-row {
+.cmp-weights {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 92px minmax(120px, auto);
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
+  gap: 6px;
 }
 
-.cmp-g-name {
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--carbon-20, #D1D1D1);
+.cmp-weight-head {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+  margin-bottom: 3px;
 }
 
-.cmp-g-row.is-earth .cmp-g-name {
+.cmp-weight-tag {
+  font-size: 9.5px;
   color: var(--nasa-blue-tint, #288BFF);
 }
 
-.cmp-g-track.bar-track {
-  height: 8px;
-  background: var(--carbon-80, #2E2E32);
-  overflow: hidden;
-}
-
-.cmp-g-fill.bar-fill {
+.cmp-weight-val {
   display: block;
-  height: 100%;
-  background: var(--carbon-40, #959599);
-}
-
-.cmp-g-row.is-earth .cmp-g-fill {
-  background: var(--nasa-blue, #1C67E3);
-}
-
-.cmp-g-val {
-  font-size: 11px;
-  color: var(--carbon-30, #B9B9BB);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.cmp-g-weight {
-  font-size: 11px;
-  color: var(--spacesuit-white, #fff);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.cmp-g-sum {
-  margin: 0;
-  padding: 10px 12px;
-  border-left: 2px solid var(--nasa-blue, #1C67E3);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--spacesuit-white, #fff);
-}
-
-.cmp-g-note {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-/* 大气 */
-.cmp-atmo-title {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  margin-top: 3px;
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
+  font-size: 10px;
   color: var(--carbon-40, #959599);
 }
 
-.cmp-atmo-bar {
-  display: flex;
-  width: 100%;
-  height: 22px;
-  border: 1px solid var(--carbon-70, #444447);
-  background: var(--carbon-90, #17171B);
-  overflow: hidden;
-}
-
-.cmp-atmo-seg {
-  display: block;
-  height: 100%;
-  min-width: 1px;
-}
-
-.cmp-atmo-legend {
+/* 大气 */
+.cmp-atmo-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 14px;
+  gap: 3px;
 }
 
-.cmp-atmo-legend .legend-item {
-  gap: 7px;
+.cmp-atmo-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11.5px;
 }
 
-.cmp-atmo-swatch {
-  width: 10px;
-  height: 10px;
-  flex: none;
-}
-
-.cmp-atmo-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 12px;
+.cmp-atmo-main {
+  font-family: var(--font-mono, "DM Mono", ui-monospace, monospace);
+  font-size: 10px;
+  line-height: 1.55;
   color: var(--carbon-20, #D1D1D1);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.cmp-atmo-pct {
-  flex: none;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--spacesuit-white, #fff);
-}
-
-.cmp-atmo-note {
+.cmp-foot {
+  grid-column: 1 / -1;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--carbon-80, #2E2E32);
-  font-size: 12px;
-  line-height: 1.7;
+  padding-top: 4px;
+  border-top: 1px solid var(--carbon-80, #2E2E32);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  color: var(--carbon-40, #959599);
 }
 
-.cmp-atmo-facts {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-/* ---------------- 响应式 ---------------- */
-@media (max-width: 1080px) {
-  .ch-compare .ch-inner .ch-widget {
-    max-width: 100%;
+/* ---------- 窄屏：面板单列贴底，文案只留标题与提示 ---------- */
+@media (max-width: 860px) {
+  .cmp-lab {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+    max-height: 38vh;
+    padding: 10px;
+  }
+  .cmp-head {
+    display: block;
+  }
+  .cmp-guide {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .cmp-sel {
+    padding: 6px 26px 6px 0;
+  }
+  .cmp-read {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 14px;
+  }
+  .cmp-read .cmp-block {
+    padding: 7px 0;
+    border-left: 0;
+    border-top: 1px solid var(--carbon-80, #2E2E32);
+  }
+  .cmp-read .cmp-block:first-child {
+    padding-top: 4px;
+    border-top: 0;
+  }
+  .cmp-read .cmp-block:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .ch-compare .ch-inner {
+    align-items: flex-start;
+  }
+  .ch-compare .ch-copy {
+    width: 100%;
+    max-height: 30vh;
+    padding-top: 0;
+  }
+  .ch-compare .ch-copy .ch-text,
+  .ch-compare .ch-copy .ch-facts,
+  .ch-compare .ch-copy .ch-tag,
+  .ch-compare .ch-copy .ch-hint {
+    display: none;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .cmp-planets .cmp-chip,
+  .cmp-swap,
+  .cmp-bar-fill {
+    transition: none;
+  }
+}
+
+/* ---------------- 响应式 ---------------- */
 @media (max-width: 860px) {
   .sol-ui.solar-ui {
     max-width: 100%;
@@ -1542,20 +1570,6 @@
     width: 100%;
     border-left: 0;
   }
-  .cmp-mass-hint {
-    flex-basis: 100%;
-  }
-  .cmp-g-row.bar-row {
-    grid-template-columns: 48px minmax(0, 1fr) 78px;
-    grid-template-areas:
-      "name track val"
-      ". weight weight";
-    row-gap: 3px;
-  }
-  .cmp-g-name { grid-area: name; }
-  .cmp-g-track { grid-area: track; }
-  .cmp-g-val { grid-area: val; }
-  .cmp-g-weight { grid-area: weight; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1564,7 +1578,6 @@
   }
   .solar-console .btn,
   .cmp-lab .btn,
-  .cmp-tab.tab,
   .cmp-planets .cmp-chip,
   .solar-chips .chip,
   .sol-label {

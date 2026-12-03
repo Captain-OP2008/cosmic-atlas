@@ -56,10 +56,10 @@
     /* 亮度（线性空间）。云的上限压到 0.46：线性 0.46 在 sRGB 下仍是白云，
      * 但不会把压在字幕区的文字对比度冲到 4.5:1 以下。 */
     dayGain: 0.95,
-    nightGain: 2.20,
+    nightGain: 2.55,
     cloudShadow: 0.42,
-    spec: 0.70,
-    atmoStrength: 0.90,
+    spec: 0.72,
+    atmoStrength: 1.04,
 
     /* 星野数量（按 quality 分档，预算远低于 25 万粒子） */
     starCount: { low: 1500, medium: 2300, high: 3200 }

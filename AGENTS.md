@@ -112,7 +112,7 @@
 ### 2.7 可访问性（硬性）
 
 - WCAG 2.1 AA；全键盘可达；`focus-visible` 2px；提供"跳到正文"skip link。
-- 每章一个 `h2`（可同时是视觉上的章标题），小节 `h3`；章节标题中英并列（现状保留）。
+- 每章一个 `h2`（可同时是视觉上的章标题），小节 `h3`；章节标题中英并列——中文模式下英文名只出现在眉标（`04 · 致密天体 ——— COMPACT OBJECTS`）里一次，标题下方不再重复 `.ch-title-en`。
 - `<canvas>` 给 `aria-label`；装饰层 `aria-hidden`。
 - 自绘光标只在 `(pointer:fine)` 且非 reduced-motion 时启用，其余回退系统光标。
 
@@ -151,7 +151,7 @@
 | 00 | 序章 · COSMOS | L2 | 拖动银河（惯性）、双指/滚轮缩放、点击核球俯冲进第一章 |
 | 01 | 宇宙总览 · THE COSMOS | L2 | 拖动拉尼亚凯亚丝绸质感金色纤维流（ribbon 单 pass，约 25 万三角）、滚轮缩放、点击金色标签展开说明 |
 | 02 | 太阳系 · THE SOLAR SYSTEM | L3 | 真实星历日期跳转/倒放/8 档速度、三档视角、12 颗卫星、点行星/卫星开档案、天象事件与今晚天空 |
-| 03 | 行星对比 · PLANET LAB | L3 | 地球 vs 任意行星：大小 / 体重 / 大气堆叠条 |
+| 03 | 行星对比 · PLANET LAB | L3 | 任意两颗行星：3D 真实贴图按直径比例并排、拖拽同步旋转 / 滚轮缩放、体重与大气成分读数 |
 | 04 | 致密天体 · COMPACT OBJECTS | L3 | 天体切换 + 质量滑杆：史瓦西半径与吸积盘实时变化 |
 | 05 | 星系动物园 · GALAXY ZOO | L2 | 形态切换 + 照片灯箱（哈勃 / 韦布原图） |
 | 06 | 星系碰撞 · GALAXY COLLISION | L3 | 星系碰撞沙盒：6 场景 + 自设参数（质量比 / 最近距离 / 自旋 / 倾角）、1.2 万恒星 N 体、时间倒放、分享深链 |
@@ -277,6 +277,7 @@ js/
   scene-nebula.js       nebula（旧终章星云，现无章节引用，保留 deepfield 别名）
   nebula-bg.js          星云背景工厂：航天里程碑 / 载具 / 未来计划三章共用（标签 08–10，data-stage explore1/2/3），配色 / 构图 / 年份联动参数化
   scene-solarsystem.js  solar
+  scene-compare.js      compare（03 章 3D 双球对比：真实贴图 / 按直径线性缩放 / 自由选择两颗行星）
   scene-compact.js      compact
   scene-galaxies.js     galaxies
   scene-extreme.js      extreme
@@ -300,7 +301,7 @@ shots/                  验收截图
 - 新增 `js` 文件必须按依赖顺序加进 `index.html`（在 `boot.js` 之前）；新增 stage 必须同时有同名 `data-stage` 章节和对应的 `content-*.js` 条目。
 - 双语：`i18n.js` 在 `lib-core.js` 之后、其余脚本之前加载，确定 `COSMOS.i18n.lang`（`?lang=` > localStorage > 默认中文）；`data-en.js` 紧随 `data.js`、`content-en.js` 紧随 `content-*.js`，只在英文模式覆盖英文层，不改中文原文。HUD 右侧 `#lang-toggle` 切换语言：写 localStorage → 带 hash 整页重载（当前章节保持），幕布负责过渡。
 - 改章节结构要三处同改：`index.html`、对应的 `js/content-*.js`、`README.md` 表格。
-- 版式有两套：默认 3D 分割章（整章固定 100vh，文案栏内部滚动），以及 `ui.js` 的 `FLOW_CHAPTERS`（compare / history / vehicles / future）走文档流（整章滚动）；新增文档流章节要把 id 加进那张表。
+- 版式有两套：默认 3D 分割章（整章固定 100vh，文案栏内部滚动），以及 `ui.js` 的 `FLOW_CHAPTERS`（history / vehicles / future）走文档流（整章滚动）；新增文档流章节要把 id 加进那张表。
 - 章节切换只走 `boot.js` 的 `tabGo(i)`：四色幕布 `#curtain` 切入 → `commitTab` 换 stage → 幕布切出；`goTo` 是 `tabGo` 的别名。`#nav` 是 `role="tablist"` 的顶部标签栏，键盘 `j/k`、`PageUp/PageDown`、`Home/End` 可切章；`←/→/↑/↓` 在声明 `arrowKeys` 的场景章归场景旋转。
 - 幕布动画时长 460ms / 500ms 是品牌动效（参照学习中心），不属于 §2.5 的 5 档时长，改动需同步更新此说明。
 

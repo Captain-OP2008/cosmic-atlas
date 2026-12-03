@@ -21,7 +21,9 @@
 .hm-panel {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  /* flow 章的 .ch-widget 已是无边框全宽容器，面板跟随整宽才能与上下两行对齐；
+     限宽 1100px 会在右侧留出一条空白。 */
+  max-width: 100%;
   margin: 0 auto;
   padding: clamp(16px, 1.6vw, 24px);
   display: flex;

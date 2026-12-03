@@ -371,6 +371,7 @@
     var hint = h('p', { class: 'cz-hint' }, [T('拖拽旋转星系模型 · 1 / 2 / 3 切换类型 · Esc 复位视角', "Drag to rotate the galaxy · 1 / 2 / 3 switch type · Esc resets the view")]);
 
     var panel = h('aside', { class: 'panel cz-panel cz-panel--galaxies', 'aria-label': T('星系动物园控制面板', 'Galaxy zoo control panel') });
+    panel.appendChild(h('p', { class: 'u-kicker cz-panel-head' }, [T('05 · 星系动物园 / 形态分类', '05 · Galaxy Zoo / Morphology')]));
     panel.appendChild(tabs);
     panel.appendChild(featBtn);
     panel.appendChild(stats);
@@ -442,7 +443,11 @@
     });
 
     applyType(curType);
-    return {};
+    return {
+      reset: function () {
+        setType('spiral');
+      }
+    };
   }
 
   /* ============================================================
@@ -648,6 +653,7 @@
     stack.appendChild(deBlock);
 
     var panel = h('aside', { class: 'panel cz-panel cz-panel--extreme', 'aria-label': T('极端宇宙控制面板', 'Extreme universe control panel') });
+    panel.appendChild(h('p', { class: 'u-kicker cz-panel-head' }, [T('07 · 极端宇宙 / 三种不可见机制', '07 · Extreme Universe / Three Invisible Forces')]));
     panel.appendChild(tabs);
     panel.appendChild(stack);
     panel.appendChild(hint);
@@ -793,7 +799,18 @@
     syncControls();
     applyMode(curMode);
     relayout();
-    return {};
+    return {
+      reset: function () {
+        EX.mode = 'gravity';
+        EX.strain = 1e-21;
+        EX.scaleFactor = 1;
+        EX.dmMass = 2.0;
+        EX.dmHalo = true;
+        EX.dmLens = true;
+        applyMode('gravity');
+        syncControls();
+      }
+    };
   }
 
   /* ============================================================

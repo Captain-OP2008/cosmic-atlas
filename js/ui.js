@@ -60,9 +60,12 @@
     row.appendChild(t('span', 'ch-num', c.num || section.dataset.num || ''));
     const part = c.part || section.dataset.part || '';
     if (part) row.appendChild(t('span', 'ch-part', part));
-    row.appendChild(t('span', 'ch-rule'));
-    const en = c.titleEn || section.dataset.en || '';
-    if (en) row.appendChild(t('span', 'ch-en', en));
+    const isEn = !!(COSMOS.i18n && COSMOS.i18n.en);
+    const en = isEn ? '' : (c.titleEn || section.dataset.en || '');
+    if (en) {
+      row.appendChild(t('span', 'ch-rule'));
+      row.appendChild(t('span', 'ch-en', en));
+    }
     return row;
   }
 
@@ -107,7 +110,9 @@
 
     const title = t('h1', 'hero-title');
     title.appendChild(t('span', 'hero-title-cn', c.title || '宇宙'));
-    title.appendChild(t('span', 'hero-title-en', c.titleEn || 'THE UNIVERSE'));
+    if (!(COSMOS.i18n && COSMOS.i18n.en)) {
+      title.appendChild(t('span', 'hero-title-en', c.titleEn || 'THE UNIVERSE'));
+    }
     copy.appendChild(title);
 
     if (c.lead) copy.appendChild(t('p', 'hero-lead', c.lead));
@@ -159,7 +164,7 @@
     if (c.kicker) copy.appendChild(t('p', 'u-kicker', c.kicker));
     const title = t('h2', 'finale-title', c.title || section.dataset.name || '');
     copy.appendChild(title);
-    if (c.titleEn) copy.appendChild(t('p', 'finale-en', c.titleEn));
+    if (c.titleEn && !(COSMOS.i18n && COSMOS.i18n.en)) copy.appendChild(t('p', 'finale-en', c.titleEn));
     if (c.lead) copy.appendChild(t('p', 'finale-lead', c.lead));
 
     (c.paragraphs || []).forEach(function (p) {
@@ -222,13 +227,12 @@
   }
 
   /* 章节版式：lab 类章节内容较长，改为文档流（3D 留在背景），不锁一屏 */
-  const FLOW_CHAPTERS = { compare: 1, history: 1, vehicles: 1, future: 1 };
+  const FLOW_CHAPTERS = { history: 1, vehicles: 1, future: 1 };
   /* 互动章：首屏只留左上角一句话，长正文收进「章节档案」浮层。
      只认这两个 section id，其余章节仍走 .ch-scrim + .ch-copy 原路径。 */
   const BRIEF_CHAPTERS = { solar: 1, collision: 1 };
   /* 文档流章节的右栏影像：让首屏不是纯文字，同时给实验室一个视觉锚点 */
   const FLOW_BANNERS = {
-    compare: { src: 'assets/photos/human-blue-marble.jpg', cap: T('阿波罗 17 号 · 蓝色弹珠，1972 · NASA', 'Apollo 17 · Blue Marble, 1972 · NASA') },
     history: { src: 'assets/photos/human-apollo11.jpg', cap: T('阿波罗 11 号 · 月面，1969 · NASA', 'Apollo 11 · Lunar surface, 1969 · NASA') },
     vehicles: { src: 'assets/photos/rocket-starship.jpg', cap: T('星舰 HLS · 月面概念图 · NASA', 'Starship HLS · Lunar concept · NASA') },
     future: { src: 'assets/photos/future-mars.jpg', cap: T('火星基地概念图 · NASA', 'Mars base concept · NASA') }
@@ -256,7 +260,6 @@
       copy.appendChild(tagLine(c, section));
       const title = t('h2', 'ch-title');
       title.appendChild(t('span', 'ch-title-cn', c.title || section.dataset.name || ''));
-      if (c.titleEn) title.appendChild(t('span', 'ch-title-en', c.titleEn));
       copy.appendChild(title);
 
       if (c.lead) copy.appendChild(t('p', 'ch-lead', c.lead));

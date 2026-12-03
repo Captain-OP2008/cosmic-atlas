@@ -23,8 +23,19 @@
     uniform float uSoftKnee;
     varying vec2 vUv;
 
+    // NaN 与自身比较恒为 false；Inf 由 clamp 截断。
+    // 任意一个 NaN 像素进入泛光链会被双线性采样放大成整块黑框，必须在入口挡住。
+    vec3 sanitize(vec3 c) {
+      c = vec3(
+        (c.x == c.x) ? c.x : 0.0,
+        (c.y == c.y) ? c.y : 0.0,
+        (c.z == c.z) ? c.z : 0.0
+      );
+      return clamp(c, vec3(0.0), vec3(64.0));
+    }
+
     void main() {
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec3 c = sanitize(texture2D(tDiffuse, vUv).rgb);
       float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // 软阈值：保留一点阈值附近的过渡，避免硬边
       float knee = uThreshold * uSoftKnee + 1e-5;
@@ -76,6 +87,16 @@
       return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
     }
 
+    // 出口兜底：任何 NaN / Inf 都会在 ACES 之后变成死黑块
+    vec3 sanitize(vec3 c) {
+      c = vec3(
+        (c.x == c.x) ? c.x : 0.0,
+        (c.y == c.y) ? c.y : 0.0,
+        (c.z == c.z) ? c.z : 0.0
+      );
+      return clamp(c, vec3(0.0), vec3(64.0));
+    }
+
     vec3 linearToSRGB(vec3 c) {
       return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0/2.4)) - 0.055, step(0.0031308, c));
     }
@@ -110,7 +131,7 @@
       vec3 bloom = texture2D(tBloom0, uv).rgb * uBloomWeights0
                  + texture2D(tBloom1, uv).rgb * uBloomWeights1
                  + texture2D(tBloom2, uv).rgb * uBloomWeights2;
-      col += bloom * uStrength;
+      col = sanitize(col + bloom * uStrength);
 
       // ---- 色调映射 ----
       col = acesApprox(col);
@@ -374,12 +395,13 @@
 
       // 3. 每级模糊
       for (let i = 0; i < this.levels.length; i++) {
-        const src = (i === 0) ? this.blurA[0] : this.blurB[i - 1];
-        // 若上一级尺寸不同，先降采样
+        // 若上一级尺寸不同，先降采样。
+        // 注意必须读 blurA[i-1]（已做过水平 + 垂直两趟），读 blurB[i-1] 只有水平一趟，
+        // 会让单个 NaN 像素一路只沿 X 扩散，最终在画面中心变成一条横向黑框。
         if (i > 0) {
-          this.blurMat.uniforms.tDiffuse.value = this.blurB[i - 1].texture;
-          this.blurMat.uniforms.uTexel.value.set(1 / this.blurB[i - 1].width, 1 / this.blurB[i - 1].height);
-          this.blurMat.uniforms.uDir.value.set(1, 0);
+          this.blurMat.uniforms.tDiffuse.value = this.blurA[i - 1].texture;
+          this.blurMat.uniforms.uTexel.value.set(1 / this.blurA[i - 1].width, 1 / this.blurA[i - 1].height);
+          this.blurMat.uniforms.uDir.value.set(0.5, 0.5);
           this._blit(this.blurMat, this.blurA[i]);
         }
         const rtW = this.blurA[i].width, rtH = this.blurA[i].height;

@@ -702,10 +702,10 @@
       return U.project(camera, tmpAnchor, w, h);
     }
 
-    /* 左侧文案安全区：标签不要压住正文 */
+    /* 左侧文案安全区：标签不要压住正文（匹配 v3 .ch-copy 宽度 min(400px, 34vw)） */
     function safeLeft(w) {
       if (w < 861) return 0;
-      return Math.max(20, Math.min(w * 0.05, 96)) + Math.min(500, w * 0.43) + 12;
+      return Math.max(20, Math.min(w * 0.05, 96)) + Math.min(400, w * 0.34) + 14;
     }
 
     /* ============================================================
@@ -717,7 +717,7 @@
       dist: 112, distTarget: 112
     };
     const LIMIT = { pitch: 1.15, distMin: 56, distMax: 210 };
-    const VIEW_SHIFT = { x: -0.072, y: 0.018 };
+    const VIEW_SHIFT = { x: -0.108, y: 0.018 };
 
     function applyViewShift(w, h) {
       if (!camera.setViewOffset) return;
@@ -837,7 +837,7 @@
       for (let i = 0; i < LABELS.length; i++) {
         const L = LABELS[i];
         const s = projectLabel(L, w, h);
-        if (!s.visible || s.x < sl || s.x > w - 12 || s.y < 8 || s.y > h - 8) {
+        if (!s.visible || s.x < sl || s.x > w - 12 || s.y < 110 || s.y > h - 12) {
           L.el.classList.remove('is-visible');
           continue;
         }

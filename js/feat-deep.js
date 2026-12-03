@@ -134,11 +134,12 @@
     const panel = h('section', { class: 'deep-panel panel', 'aria-label': T('致密天体互动档案', 'Compact objects interactive archive') });
 
     /* --- 标题 --- */
+    const isEn = !!(COSMOS.i18n && COSMOS.i18n.en);
     panel.appendChild(h('header', { class: 'deep-head' }, [
-      h('p', { class: 'u-kicker', text: T('INTERACTIVE · 对比三种残骸', 'INTERACTIVE · COMPARE THREE REMNANTS') }),
+      h('p', { class: 'u-kicker', text: T('04 · 致密天体 / 残骸对比', '04 · Compact Objects / Three Remnants') }),
       h('h3', { class: 'deep-title' }, [
         h('span', { text: T('同样一颗太阳，三种结局', 'One star. Three endings.') }),
-        h('span', { class: 'deep-title-sub', text: 'COMPACT OBJECTS' })
+        isEn ? null : h('span', { class: 'deep-title-sub', text: 'COMPACT OBJECTS' })
       ])
     ]));
 

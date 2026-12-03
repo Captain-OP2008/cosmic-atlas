@@ -859,6 +859,7 @@
     const headMain = el('div', 'hm-head-main');
     headMain.appendChild(el('p', 'u-kicker', T('计划档案 · WHAT’S NEXT', 'What’s Next · Archive')));
     headMain.appendChild(el('p', 'hm-sub', T('时间表 · 两道可计算的题', 'Timeline · two calculators')));
+    head.appendChild(headMain);
     head.appendChild(el('span', 'hm-count u-mono', FUTURE.length + T(' 项', ' plans')));
     panel.appendChild(head);
 
@@ -1122,6 +1123,20 @@
       if (drawerOwner === 'future' && o != null && o < 0.55) closeDrawer();
     }
 
-    return { update: update };
+    function reset() {
+      dist.value = '225';
+      speed = 7;
+      speedBtns.forEach(function (x) {
+        const on = parseInt(x.dataset.speed, 10) === 7;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      kgInput.value = '60';
+      calcTravelResult();
+      calcWeightResult();
+      if (drawerOwner === 'future') closeDrawer();
+    }
+
+    return { update: update, reset: reset };
   });
 })(window.COSMOS = window.COSMOS || {});

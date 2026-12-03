@@ -15,16 +15,16 @@
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
-  padding: clamp(92px, 12vh, 132px) var(--pad-x) clamp(48px, 7vh, 84px);
+  padding: clamp(118px, 15vh, 148px) var(--pad-x) clamp(24px, 4vh, 48px);
   z-index: 2;
   pointer-events: none;
 }
 
 .ch-widget .deep-panel {
   width: min(392px, 34vw);
-  max-height: calc(100vh - clamp(200px, 26vh, 260px));
+  max-height: calc(100vh - clamp(142px, 18vh, 184px));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

@@ -496,7 +496,8 @@ ${GS}
 void main() {
   vec3 d = normalize(vDir);
   float theta = acos(clamp(d.y, -1.0, 1.0));
-  float phi = atan(d.z, d.x);
+  // atan(0,0) 在 GLSL 里未定义：磁极正对相机时 d.x 与 d.z 同时为 0，必须给下限
+  float phi = atan(d.z, abs(d.x) < 1e-5 ? 1e-5 : d.x);
   float st = sin(theta);
 
   // 旋涡坐标：磁层被自转拧成螺旋
@@ -521,7 +522,7 @@ void main() {
   float a = (fiber * 0.80 + merid * 0.62 + lat * 0.40) * sheath * streak;
 
   vec3 col = vec3(0.06, 0.22, 0.95) * a * 1.45;
-  col += vec3(0.40, 0.66, 1.38) * pow(a, 3.0) * 1.15;
+  col += vec3(0.40, 0.66, 1.38) * pow(max(a, 0.0), 3.0) * 1.15;
 
   // 正面（靠近相机的一侧）压低，避免糊住星体
   col *= mix(0.34, 1.0, vFront);
@@ -583,12 +584,14 @@ void main() {
           vec3 v = normalize(vV);
           vec3 sp = normalize(vP);
           float theta = acos(clamp(sp.y, -1.0, 1.0));
-          float phi = atan(sp.z, sp.x);
+          float phi = atan(sp.z, abs(sp.x) < 1e-5 ? 1e-5 : sp.x);
           float swirl = phi + theta * 2.0 + uTime * 0.05;
           vec3 q = vec3(cos(swirl) * sin(theta), sin(swirl) * sin(theta), cos(theta) * 1.5);
           float f = fbm5(q * 5.0);
           float fil = smoothstep(0.30, 0.70, f * 0.5 + 0.5);
-          float rim = pow(1.0 - max(0.0, dot(v, n)), 1.7);
+          // 中子星正对相机时 dot(v,n) 可因浮点误差略大于 1：必须上下都 clamp，
+          // 否则 pow(负数, 1.7) = NaN，会被泛光沿水平方向扩散成一条黑框。
+          float rim = pow(max(1e-4, 1.0 - clamp(dot(v, n), 0.0, 1.0)), 1.7);
           vec3 col = vec3(0.18, 0.42, 0.95) * fil * (0.30 + 0.70 * rim) * 0.20;
           gl_FragColor = vec4(col * uFade, uFade);
         }
@@ -670,8 +673,13 @@ void main() {
         varying vec3 vV;
         ${GS}
         void main() {
-          float edge = pow(1.0 - abs(dot(normalize(vV), normalize(vN))), 2.2);
-          float fall = pow(1.0 - clamp(vY, 0.0, 1.0), 1.5);
+          // 锥尖（星体几何中心）的 vN 插值可能退化成零向量，normalize 会出 NaN；
+          // dot 也可能因浮点误差略大于 1，pow(负数) 同样是 NaN —— 两者都要挡住。
+          vec3 nn = vN;
+          float nl = length(nn);
+          nn = (nl > 1e-5) ? nn / nl : vec3(0.0, 0.0, 1.0);
+          float edge = pow(max(1e-4, 1.0 - clamp(abs(dot(normalize(vV), nn)), 0.0, 1.0)), 2.2);
+          float fall = pow(max(1e-4, 1.0 - clamp(vY, 0.0, 1.0)), 1.5);
           float flick = 0.55 + 0.45 * sin(uTime * 2.1);
           vec3 col = vec3(0.35, 0.62, 1.25) * edge * fall * (0.25 + 0.75 * uPulse) * flick * 0.34;
           gl_FragColor = vec4(col * uFade, uFade);
@@ -826,7 +834,7 @@ void main() {
         void main() {
           vec3 n = normalize(vN);
           vec3 v = normalize(vV);
-          float rim = pow(1.0 - max(0.0, dot(v, n)), 1.8);
+          float rim = pow(max(1e-4, 1.0 - clamp(dot(v, n), 0.0, 1.0)), 1.8);
           vec3 col = blackbody(8800.0) * 1.30;
           col += vec3(1.0, 0.82, 0.55) * rim * 2.0;
           gl_FragColor = vec4(col, uFade);

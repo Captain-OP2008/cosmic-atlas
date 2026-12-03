@@ -73,7 +73,7 @@
     dragYaw: 0.0036,
     dragPitch: 0.0030,
     inertiaTau: 0.085,
-    offX: 1.18,
+    offX: 0.24,
     offAspect: 1.7,
     fade: 9.5,
     starCount: 4600

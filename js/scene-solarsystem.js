@@ -1953,7 +1953,7 @@
 
     function createLabel(id, name, kind, rec) {
       var el = document.createElement('span');
-      el.className = 'sol-label';
+      el.className = 'sol-label is-off';
       el.setAttribute('data-ui', '1');
       el.setAttribute('data-body', id);
       var dot = document.createElement('i');
@@ -2039,8 +2039,16 @@
           var sx = (_v.x * 0.5 + 0.5) * width;
           var sy = (-_v.y * 0.5 + 0.5) * height;
           var inFront = _v.z > -1 && _v.z < 1;
-          var onScreen = sx > -24 && sx < width + 24 && sy > -24 && sy < height + 24;
-          if (inFront && onScreen) {
+          var onScreen = sx > -24 && sx < width + 24 && sy > 112 && sy < height + 24;
+          /* 避开左上角章节简介卡与右侧控制台面板，防止 3D 标签压在按钮上抢点击 */
+          var inUiZone = false;
+          if (width > 860) {
+            if (sx > width - 404 && sy > 108) inUiZone = true;
+            else if (sx < 440 && sy < 305) inUiZone = true;
+          } else {
+            if (sy > height * 0.56) inUiZone = true;
+          }
+          if (inFront && onScreen && !inUiZone) {
             it.x = sx;
             it.y = sy;
             if (it.kind === 'moon') {

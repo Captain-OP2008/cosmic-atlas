@@ -50,7 +50,7 @@
     title: '行星对比',
     titleEn: 'PLANETARY COMPARISON',
     part: 'II · 太阳系',
-    layout: 'wide',
+    layout: 'split',
     kicker: '把八颗行星放到同一把尺子上',
     lead: '同样的元素，不同的重力与大气，把行星写成四种世界。',
     paragraphs: [
@@ -68,7 +68,7 @@
       { v: '0.6', u: '%', l: '火星气压相对地球' }
     ],
     widget: 'compare',
-    hint: '切换三个标签 · 输入体重看每颗行星上的读数 · 键盘 ←/→ 切换标签'
+    hint: '左右各选一颗行星 · 拖动旋转、滚轮缩放 · 输入体重看两颗星球上的读数'
   });
 
 })(window.COSMOS = window.COSMOS || {});
