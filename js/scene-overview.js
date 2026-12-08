@@ -241,45 +241,46 @@
       const br = BRANCH[b];
       for (let f = 0; f < br.n; f++) {
         FAM.push({
-          th: br.th + (rnd() - 0.5) * 0.62,
-          y0: (rnd() - 0.5) * 1.15,
-          curl: (rnd() < 0.78 ? 1 : -1) * (0.55 + rnd() * 0.60),
-          len: br.len * (0.86 + rnd() * 0.30),
+          th: br.th + (rnd() - 0.5) * 0.52,
+          y0: (rnd() - 0.5) * 0.95,
+          curl: 0.72 + rnd() * 0.26,
+          len: br.len * (0.90 + rnd() * 0.20),
           ph: rnd() * TAU,
-          wa: 0.34 + rnd() * 0.42,
-          wf: 1.8 + rnd() * 2.2,
-          dim: br.dim * (0.85 + rnd() * 0.28)
+          wa: 0.38 + rnd() * 0.20,
+          wf: 1.9 + rnd() * 0.9,
+          dim: br.dim * (0.88 + rnd() * 0.22)
         });
       }
     }
     // 散丝：全向、短、暗，只负责让主干之间有细弱的连接感
-    for (let f = 0; f < 34; f++) {
+    for (let f = 0; f < 22; f++) {
       FAM.push({
         th: rnd() * TAU,
-        y0: (rnd() - 0.5) * 2.2,
-        curl: (rnd() < 0.5 ? 1 : -1) * (0.50 + rnd() * 0.85),
-        len: 0.40 + rnd() * 0.34,
+        y0: (rnd() - 0.5) * 1.6,
+        curl: 0.55 + rnd() * 0.55,
+        len: 0.34 + rnd() * 0.24,
         ph: rnd() * TAU,
-        wa: 0.48 + rnd() * 0.62,
-        wf: 2.2 + rnd() * 3.2,
-        dim: 0.30 + rnd() * 0.18
+        wa: 0.42 + rnd() * 0.34,
+        wf: 2.0 + rnd() * 1.8,
+        dim: 0.22 + rnd() * 0.12
       });
     }
 
+    const fiberTips = [];
     function pushStream(lay) {
       // 一条弯曲的“丝绸纤维”：从核心附近出发，边向外扩张边绕轴旋转。
       const fam = FAM[(rnd() * FAM.length) | 0];
-      const th0 = fam.th + (rnd() - 0.5) * 0.10;
-      const y0 = fam.y0 + (rnd() - 0.5) * 0.42;
-      const r0 = 2.8 + rnd() * 3.4;
-      const len = lay.len * fam.len * (0.94 + rnd() * 0.12);
-      const curl = fam.curl * lay.curl * (0.94 + rnd() * 0.12);
-      const phase = fam.ph + (rnd() - 0.5) * 0.16;
+      const th0 = fam.th + (rnd() - 0.5) * 0.08;
+      const y0 = fam.y0 + (rnd() - 0.5) * 0.30;
+      const r0 = 3.0 + rnd() * 2.2;
+      const len = lay.len * fam.len * (0.97 + rnd() * 0.06);
+      const curl = fam.curl * lay.curl * (0.96 + rnd() * 0.08);
+      const phase = fam.ph + (rnd() - 0.5) * 0.06;
       const waveAmp = lay.spread * fam.wa;
       const waveFreq = fam.wf;
       const brightBias = 0.86 + rnd() * 0.30;
       const tint = 0.88 + rnd() * 0.26;
-      const strandW = 0.70 + rnd() * 0.55;
+      const strandW = 0.82 + rnd() * 0.30;
       const spin = lay.spin * (0.92 + rnd() * 0.16);
       const ph2 = rnd();
       const colorAt = [0, 0, 0];
@@ -294,8 +295,8 @@
         const th = th0 + curl * t + 0.16 * Math.sin(t * 5.2 + phase);
         const y = y0 * (1 - t * 0.55) +
           Math.sin(t * waveFreq * Math.PI + phase) * waveAmp * (0.25 + t * 0.75) +
-          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.05;
-        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.20 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.05;
+          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.02;
+        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.09 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.02;
         const x = Math.cos(th) * r + braid;
         const z = Math.sin(th) * r - braid * 0.6;
 
@@ -356,18 +357,34 @@
         const a = base + k * 2;
         silkIndex.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
+      // 记录主干纤维末点：标签锚点直接绑定真实纤维，红点不会悬空
+      if (lay.isMain && fiberTips.length < 400) {
+        fiberTips.push({ x: cx[N - 1], y: cy[N - 1], z: cz[N - 1], th: th0 });
+      }
     }
 
     /* 三层发丝：核心密织 / 主纤维 / 外梢。层数从 4 减到 3、外梢压暗，
      * 让画面只剩「一大束主河流 + 少量尾部细丝」，而不是四层叠加的乱麻。 */
     const LAYERS = [
-      { n: isLow ? 44 : 130, samples: isLow ? 48 : 56, len: 12, size: 0.62, spin: 2.4, spread: 0.30, curl: 1.10, width: 0.24, dim: 1.00, uf: 7.0 },
+      { n: isLow ? 44 : 130, samples: isLow ? 48 : 56, len: 12, size: 0.62, spin: 2.4, spread: 0.30, curl: 1.10, width: 0.24, dim: 1.00, uf: 7.0, isMain: true },
       { n: isLow ? 92 : 290, samples: isLow ? 80 : 104, len: 32, size: 0.85, spin: 1.3, spread: 0.60, curl: 1.05, width: 0.26, dim: 1.00, uf: 9.0 },
       { n: isLow ? 30 : 96, samples: isLow ? 120 : 150, len: 56, size: 0.44, spin: 0.72, spread: 1.00, curl: 0.88, width: 0.21, dim: 0.46, uf: 11.0 }
     ];
     for (let L = 0; L < LAYERS.length; L++) {
       const lay = LAYERS[L];
       for (let s2 = 0; s2 < lay.n; s2++) pushStream(lay);
+    }
+
+    /* 室女座星系团：离拉尼亚凯亚最近的独立结构。用一小团稀疏星点标出，
+     * 让它的标签有实物可指，而不是悬在空白处。 */
+    const VIRGO_POS = new THREE.Vector3(13.5, -12.5, 19.0);
+    for (let i = 0; i < 16; i++) {
+      pushGold(
+        VIRGO_POS.x + (rnd() - 0.5) * 3.2,
+        VIRGO_POS.y + (rnd() - 0.5) * 2.2,
+        VIRGO_POS.z + (rnd() - 0.5) * 3.2,
+        [1.00, 0.95, 0.88], 1.00, 1.0
+      );
     }
 
     /* 核心高亮团：额外一层极细密的金色尘埃，集中在巨引源附近。
@@ -648,29 +665,41 @@
     const LABELS = [
       {
         key: 'great', name: '巨引源', en: 'GREAT ATTRACTOR', nameEn: 'Great Attractor', cls: '',
-        pos: new THREE.Vector3(5.2, 7.6, -1.8),
+        pos: new THREE.Vector3(2.4, 2.8, -1.2),
         desc: '拉尼亚凯亚的引力中心，约 2.2 亿光年外。银河系正以约 600 km/s 向它运动。',
         descEn: 'The gravitational center of Laniakea, about 220 million light-years away. The Milky Way is falling toward it at roughly 600 km/s.'
       },
       {
         key: 'milky', name: '银河系', en: 'MILKY WAY', nameEn: 'Milky Way', cls: 'is-milky',
-        pos: new THREE.Vector3(26.0, 9.0, 30.0),
+        pos: new THREE.Vector3(13.2, 2.2, 11.8),
         desc: '我们所在的星系，位于拉尼亚凯亚外缘的一条纤维上。图中红点即此。',
         descEn: 'Our own galaxy, on a filament at the outskirts of Laniakea. It is the red dot in this view.'
       },
       {
         key: 'virgo', name: '室女座星系团', en: 'VIRGO CLUSTER', nameEn: 'Virgo Cluster', cls: '',
-        pos: new THREE.Vector3(12.0, -11.5, 32.0),
+        pos: VIRGO_POS,
         desc: '离我们最近的星系团，约 5,400 万光年，包含上千个星系。',
         descEn: 'The nearest galaxy cluster to us, about 54 million light-years away, with more than a thousand galaxies.'
       },
       {
         key: 'title', name: '拉尼亚凯亚超星系团', en: 'LANIAKEA SUPERCLUSTER', nameEn: 'Laniakea Supercluster', cls: 'is-title',
-        pos: new THREE.Vector3(-1.2, -17.5, 0),
+        pos: new THREE.Vector3(-1.2, -20.5, 0),
         desc: '直径约 5.2 亿光年，约 10 万个星系；2014 年由星系流场定义。',
         descEn: 'About 520 million light-years across, containing roughly 100,000 galaxies. Defined in 2014 by the flow field of galaxies.'
       }
     ];
+
+    // 银河系锚点：取 0.97 分支（朝画面右侧）一条主干纤维的真实末点
+    (function bindMilky() {
+      let best = null, bestR = 0;
+      for (let i = 0; i < fiberTips.length; i++) {
+        const t = fiberTips[i];
+        if (Math.abs(t.th + 0.60) > 0.40) continue;
+        const r = Math.sqrt(t.x * t.x + t.z * t.z);
+        if (r > bestR) { bestR = r; best = t; }
+      }
+      if (best) LABELS[1].pos.set(best.x, best.y + 0.5, best.z);
+    })();
 
     const labelRoot = document.createElement('div');
     labelRoot.className = 'lka-labels';
