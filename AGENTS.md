@@ -149,7 +149,7 @@
 | # | 章节 | 级别 | 可玩点示例 |
 |---|---|---|---|
 | 00 | 序章 · COSMOS | L2 | 拖动银河（惯性）、双指/滚轮缩放、点击核球俯冲进第一章 |
-| 01 | 宇宙总览 · THE COSMOS | L2 | 拖动拉尼亚凯亚丝绸质感金色纤维流（ribbon 单 pass，约 25 万三角）、滚轮缩放、点击金色标签展开说明 |
+| 01 | 宇宙总览 · THE COSMOS | L2 | 拖动拉尼亚凯亚丝绸质感金色纤维流（5 主分支，ribbon 单 pass，约 10 万三角）、滚轮缩放、点击金色标签展开说明 |
 | 02 | 太阳系 · THE SOLAR SYSTEM | L3 | 真实星历日期跳转/倒放/8 档速度、三档视角、12 颗卫星、点行星/卫星开档案、天象事件与今晚天空 |
 | 03 | 行星对比 · PLANET LAB | L3 | 任意两颗行星：3D 真实贴图按直径比例并排、拖拽同步旋转 / 滚轮缩放、体重与大气成分读数 |
 | 04 | 致密天体 · COMPACT OBJECTS | L3 | 天体切换 + 质量滑杆：史瓦西半径与吸积盘实时变化 |
@@ -272,7 +272,7 @@ js/
   content-core/solar/deep/cosmos/human/collision.js   文案与控件
   scene-ambient.js      starfield / idle
   scene-hero.js         hero
-  scene-overview.js     overview（拉尼亚凯亚超星系团：丝绸 ribbon 纤维 1000+ 条/约 25 万三角 + 金色标签，标签亚像素同帧跟随）
+  scene-overview.js     overview（拉尼亚凯亚超星系团：5 主分支共约 550 条丝绸 ribbon 纤维/约 10 万三角 + 金色标签，标签亚像素同帧跟随）
   scene-finale-earth.js paleblue（终章：自动自转地球，日面/夜灯/云层/大气）
   scene-nebula.js       nebula（旧终章星云，现无章节引用，保留 deepfield 别名）
   nebula-bg.js          星云背景工厂：航天里程碑 / 载具 / 未来计划三章共用（标签 08–10，data-stage explore1/2/3），配色 / 构图 / 年份联动参数化

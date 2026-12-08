@@ -44,7 +44,8 @@
   const C_HOT = [1.00, 0.86, 0.56];
   const C_GOLD = [1.00, 0.72, 0.30];
   const C_CREAM = [1.00, 0.86, 0.56];
-  const C_TIP = [0.55, 0.72, 1.00];
+  /* 尾迹用暖白而不是淡蓝：蓝色只留给外围宇宙网，金色流才不会和蓝网混成一片 */
+  const C_TIP = [0.94, 0.86, 0.72];
 
   const C_WEB_A = [0.28, 0.44, 0.98];
   const C_WEB_B = [0.52, 0.36, 0.96];
@@ -226,17 +227,42 @@
 
     // 纤维「家族」：同一束里的丝共享走向与曲率，靠微小抖动散开，
     // 这样叠出来是丝绸的一绺一绺，而不是蒲公英式的放射线。
+    // 拉尼亚凯亚是扁平的「超星系平面」，主干只有几条大河；先把方向收进
+    // 5 个主分支（角度为艺术化示意），再补少量全向散丝做体积，画面才不散。
+    const BRANCH = [
+      { th: 0.97, n: 40, len: 1.14, dim: 1.00 },
+      { th: -2.17, n: 34, len: 1.00, dim: 0.97 },
+      { th: -0.60, n: 30, len: 0.96, dim: 0.93 },
+      { th: 2.55, n: 26, len: 0.88, dim: 0.88 },
+      { th: -1.50, n: 22, len: 0.80, dim: 0.82 }
+    ];
     const FAM = [];
-    for (let f = 0; f < 120; f++) {
-      const wind = 0.86 + (rnd() - 0.5) * 1.15;
+    for (let b = 0; b < BRANCH.length; b++) {
+      const br = BRANCH[b];
+      for (let f = 0; f < br.n; f++) {
+        FAM.push({
+          th: br.th + (rnd() - 0.5) * 0.62,
+          y0: (rnd() - 0.5) * 1.15,
+          curl: (rnd() < 0.78 ? 1 : -1) * (0.55 + rnd() * 0.60),
+          len: br.len * (0.86 + rnd() * 0.30),
+          ph: rnd() * TAU,
+          wa: 0.34 + rnd() * 0.42,
+          wf: 1.8 + rnd() * 2.2,
+          dim: br.dim * (0.85 + rnd() * 0.28)
+        });
+      }
+    }
+    // 散丝：全向、短、暗，只负责让主干之间有细弱的连接感
+    for (let f = 0; f < 34; f++) {
       FAM.push({
-        th: rnd() < 0.18 ? wind + (rnd() - 0.5) * 2.3 : rnd() * TAU,
-        y0: rnd() < 0.12 ? (rnd() - 0.5) * 7.0 : (rnd() * 2 - 1) * 1.5,
-        curl: (rnd() < 0.84 ? 1 : -1) * (0.55 + rnd() * 1.25),
-        len: 0.72 + rnd() * 1.05,
+        th: rnd() * TAU,
+        y0: (rnd() - 0.5) * 2.2,
+        curl: (rnd() < 0.5 ? 1 : -1) * (0.50 + rnd() * 0.85),
+        len: 0.40 + rnd() * 0.34,
         ph: rnd() * TAU,
-        wa: 0.55 + rnd() * 0.85,
-        wf: 2.2 + rnd() * 3.2
+        wa: 0.48 + rnd() * 0.62,
+        wf: 2.2 + rnd() * 3.2,
+        dim: 0.30 + rnd() * 0.18
       });
     }
 
@@ -245,7 +271,7 @@
       const fam = FAM[(rnd() * FAM.length) | 0];
       const th0 = fam.th + (rnd() - 0.5) * 0.10;
       const y0 = fam.y0 + (rnd() - 0.5) * 0.42;
-      const r0 = 4.6 + rnd() * 5.8;
+      const r0 = 2.8 + rnd() * 3.4;
       const len = lay.len * fam.len * (0.94 + rnd() * 0.12);
       const curl = fam.curl * lay.curl * (0.94 + rnd() * 0.12);
       const phase = fam.ph + (rnd() - 0.5) * 0.16;
@@ -268,8 +294,8 @@
         const th = th0 + curl * t + 0.16 * Math.sin(t * 5.2 + phase);
         const y = y0 * (1 - t * 0.55) +
           Math.sin(t * waveFreq * Math.PI + phase) * waveAmp * (0.25 + t * 0.75) +
-          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.12;
-        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.34 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.10;
+          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.05;
+        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.20 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.05;
         const x = Math.cos(th) * r + braid;
         const z = Math.sin(th) * r - braid * 0.6;
 
@@ -281,15 +307,15 @@
 
         // 亮度沿纤维平滑变化（丝绸的光泽），不要逐点随机噪点
         const sheen = 0.80 + 0.24 * Math.sin(t * 9.0 + phase * 2.0);
-        const bright = Math.max(0.0, 0.58 + 1.05 * Math.exp(-Math.pow((t - 0.34) / 0.26, 2)) - 0.62 * t) * brightBias * (lay.dim || 1) * sheen;
+        const bright = Math.max(0.0, 0.58 + 1.05 * Math.exp(-Math.pow((t - 0.34) / 0.26, 2)) - 0.62 * t) * brightBias * (lay.dim || 1) * (fam.dim || 1) * sheen;
         // 根部饱满、向外逐渐收细变淡，像发丝而不是等粗的钢丝
         const taper = 0.18 + 0.95 * Math.pow(1 - t, 0.62);
         cx[k] = x; cy[k] = y * 0.68; cz[k] = z;
         cw[k] = lay.width * strandW * taper;
         cu[k] = t * lay.uf + ph2 * 6.283;
-        cr[k] = colorAt[0] * bright * 1.78 * tint;
-        cg[k] = colorAt[1] * bright * 1.22 * tint;
-        cb[k] = colorAt[2] * bright * 0.50 * tint;
+        cr[k] = colorAt[0] * bright * 1.48 * tint;
+        cg[k] = colorAt[1] * bright * 1.04 * tint;
+        cb[k] = colorAt[2] * bright * 0.44 * tint;
 
         // 伴随稀疏尘埃，补充纤维的厚度
         if (rnd() < 0.09) {
@@ -332,31 +358,32 @@
       }
     }
 
-    /* 三层发丝：核心密织 / 主纤维 / 外梢，均按螺旋流线生成 */
+    /* 三层发丝：核心密织 / 主纤维 / 外梢。层数从 4 减到 3、外梢压暗，
+     * 让画面只剩「一大束主河流 + 少量尾部细丝」，而不是四层叠加的乱麻。 */
     const LAYERS = [
-      { n: isLow ? 60 : 170, samples: isLow ? 44 : 52, len: 13, size: 0.62, spin: 2.4, spread: 0.35, curl: 1.28, width: 0.24, dim: 1.0, uf: 7.0 },
-      { n: isLow ? 130 : 470, samples: isLow ? 76 : 96, len: 33, size: 0.85, spin: 1.3, spread: 0.85, curl: 1.02, width: 0.26, dim: 1.0, uf: 9.0 },
-      { n: isLow ? 52 : 180, samples: isLow ? 140 : 180, len: 63, size: 0.44, spin: 0.72, spread: 1.50, curl: 0.82, width: 0.24, dim: 0.82, uf: 11.0 },
-      { n: isLow ? 22 : 60, samples: isLow ? 160 : 210, len: 66, size: 0.35, spin: 0.42, spread: 3.10, curl: 1.60, width: 0.21, dim: 0.34, uf: 13.0 }
+      { n: isLow ? 44 : 130, samples: isLow ? 48 : 56, len: 12, size: 0.62, spin: 2.4, spread: 0.30, curl: 1.10, width: 0.24, dim: 1.00, uf: 7.0 },
+      { n: isLow ? 92 : 290, samples: isLow ? 80 : 104, len: 32, size: 0.85, spin: 1.3, spread: 0.60, curl: 1.05, width: 0.26, dim: 1.00, uf: 9.0 },
+      { n: isLow ? 30 : 96, samples: isLow ? 120 : 150, len: 56, size: 0.44, spin: 0.72, spread: 1.00, curl: 0.88, width: 0.21, dim: 0.46, uf: 11.0 }
     ];
     for (let L = 0; L < LAYERS.length; L++) {
       const lay = LAYERS[L];
       for (let s2 = 0; s2 < lay.n; s2++) pushStream(lay);
     }
 
-    /* 核心高亮团：额外一层极细密的金色尘埃，集中在巨引源附近 */
-    const coreDust = isLow ? 1100 : (isMed ? 1500 : 1900);
+    /* 核心高亮团：额外一层极细密的金色尘埃，集中在巨引源附近。
+     * 半径收小、亮度压低：核心应是「暖金色亮核」，不是一团过曝白球。 */
+    const coreDust = isLow ? 700 : (isMed ? 950 : 1250);
     for (let i = 0; i < coreDust; i++) {
-      const rr = Math.pow(rnd(), 1.7);
+      const rr = Math.pow(rnd(), 1.8);
       const th = rnd() * TAU;
       const ph = Math.acos(2 * rnd() - 1);
-      const x = Math.sin(ph) * Math.cos(th) * rr * CORE_RX * 0.92;
-      const y = Math.cos(ph) * rr * CORE_RY * 0.78;
-      const z = Math.sin(ph) * Math.sin(th) * rr * CORE_RZ * 0.92;
-      const bright = (0.40 + rnd() * 0.45) * (1.05 - rr * 0.42);
+      const x = Math.sin(ph) * Math.cos(th) * rr * CORE_RX * 0.66;
+      const y = Math.cos(ph) * rr * CORE_RY * 0.60;
+      const z = Math.sin(ph) * Math.sin(th) * rr * CORE_RZ * 0.66;
+      const bright = (0.30 + rnd() * 0.34) * (1.05 - rr * 0.42);
       pushGold(x, y, z,
         [C_HOT[0] * bright, C_HOT[1] * bright, C_HOT[2] * bright],
-        0.36 + rnd() * 0.42,
+        0.30 + rnd() * 0.34,
         2.9);
     }
 
@@ -386,7 +413,7 @@
      * 2. 外围蓝色宇宙网：节点 + 细丝
      * ============================================================ */
     const webNodes = [];
-    const WEB_N = isLow ? 8 : 16;
+    const WEB_N = isLow ? 7 : 12;
     for (let i = 0; i < WEB_N; i++) {
       const th = rnd() * TAU;
       const ph = Math.acos(2 * rnd() - 1);
@@ -424,7 +451,7 @@
     }
 
     const wPos = [], wCol = [], wSize = [], wSpin = [], wPhase = [];
-    const webCount = isLow ? 14000 : (isMed ? 22000 : 32000);
+    const webCount = isLow ? 9000 : (isMed ? 15000 : 20000);
     for (let p = 0; p < webPairs.length && wPos.length / 3 < webCount; p++) {
       const a = webNodes[webPairs[p][0]];
       const b = webNodes[webPairs[p][1]];
@@ -439,17 +466,17 @@
       for (let k = 0; k < n && wPos.length / 3 < webCount; k++) {
         const t = k / n;
         curve.getPoint(t, tmpC);
-        const spread = 0.8 + Math.sin(t * Math.PI) * 0.9;
+        const spread = 0.42 + Math.sin(t * Math.PI) * 0.46;
         const x = tmpC.x + (rnd() - 0.5) * spread;
         const y = tmpC.y + (rnd() - 0.5) * spread;
         const z = tmpC.z + (rnd() - 0.5) * spread;
         const mix = rnd();
         if (mix < 0.45) mix3(tmpCol, C_WEB_A, C_WEB_B, rnd());
         else mix3(tmpCol, C_WEB_B, C_WEB_C, rnd());
-        const bri = (0.54 + rnd() * 0.80) * (0.6 + 0.4 * Math.sin(t * Math.PI));
+        const bri = (0.40 + rnd() * 0.50) * (0.55 + 0.45 * Math.sin(t * Math.PI));
         wPos.push(x, y, z);
         wCol.push(tmpCol[0] * bri, tmpCol[1] * bri, tmpCol[2] * bri);
-        wSize.push(0.90 + Math.pow(rnd(), 2.4) * 1.75);
+        wSize.push(0.70 + Math.pow(rnd(), 2.4) * 1.25);
         wSpin.push(0.32);
         wPhase.push(rnd());
       }
@@ -457,17 +484,17 @@
     // 节点：一小团蓝色星系，而不是一个点
     for (let i = 0; i < webNodes.length && wPos.length / 3 < webCount; i++) {
       const nn = webNodes[i];
-      for (let k = 0; k < 70 && wPos.length / 3 < webCount; k++) {
-        const rr = Math.pow(rnd(), 0.7) * 3.4;
+      for (let k = 0; k < 46 && wPos.length / 3 < webCount; k++) {
+        const rr = Math.pow(rnd(), 0.7) * 2.6;
         const th = rnd() * TAU, ph = Math.acos(2 * rnd() - 1);
-        const bri = (0.90 + rnd() * 1.2);
+        const bri = (0.62 + rnd() * 0.85);
         wPos.push(
           nn.x + Math.sin(ph) * Math.cos(th) * rr,
           nn.y + Math.cos(ph) * rr * 0.7,
           nn.z + Math.sin(ph) * Math.sin(th) * rr
         );
         wCol.push(C_WEB_NODE[0] * bri, C_WEB_NODE[1] * bri, C_WEB_NODE[2] * bri);
-        wSize.push(1.45 + rnd() * 2.10);
+        wSize.push(1.05 + rnd() * 1.50);
         wSpin.push(0.26);
         wPhase.push(rnd());
       }
@@ -584,9 +611,9 @@
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      opacity: 0.022
+      opacity: 0.05
     }));
-    halo.scale.set(22, 18, 1);
+    halo.scale.set(38, 30, 1);
     halo.renderOrder = 2;
     scene.add(halo);
 
@@ -596,9 +623,9 @@
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      opacity: 0.86
+      opacity: 0.70
     }));
-    coreGlow.scale.set(9.0, 7.5, 1);
+    coreGlow.scale.set(10.5, 8.5, 1);
     coreGlow.position.set(0, 0, 0);
     coreGlow.renderOrder = 3;
     scene.add(coreGlow);
@@ -609,9 +636,9 @@
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      opacity: 0.92
+      opacity: 0.60
     }));
-    coreHot.scale.set(3.6, 3.0, 1);
+    coreHot.scale.set(2.7, 2.2, 1);
     coreHot.renderOrder = 4;
     scene.add(coreHot);
 
@@ -621,25 +648,25 @@
     const LABELS = [
       {
         key: 'great', name: '巨引源', en: 'GREAT ATTRACTOR', nameEn: 'Great Attractor', cls: '',
-        pos: new THREE.Vector3(7.5, 6.5, -2.0),
+        pos: new THREE.Vector3(5.2, 7.6, -1.8),
         desc: '拉尼亚凯亚的引力中心，约 2.2 亿光年外。银河系正以约 600 km/s 向它运动。',
         descEn: 'The gravitational center of Laniakea, about 220 million light-years away. The Milky Way is falling toward it at roughly 600 km/s.'
       },
       {
         key: 'milky', name: '银河系', en: 'MILKY WAY', nameEn: 'Milky Way', cls: 'is-milky',
-        pos: new THREE.Vector3(22.5, 6.8, 11.5),
+        pos: new THREE.Vector3(26.0, 9.0, 30.0),
         desc: '我们所在的星系，位于拉尼亚凯亚外缘的一条纤维上。图中红点即此。',
         descEn: 'Our own galaxy, on a filament at the outskirts of Laniakea. It is the red dot in this view.'
       },
       {
         key: 'virgo', name: '室女座星系团', en: 'VIRGO CLUSTER', nameEn: 'Virgo Cluster', cls: '',
-        pos: new THREE.Vector3(9.0, -10.5, 30.0),
+        pos: new THREE.Vector3(12.0, -11.5, 32.0),
         desc: '离我们最近的星系团，约 5,400 万光年，包含上千个星系。',
         descEn: 'The nearest galaxy cluster to us, about 54 million light-years away, with more than a thousand galaxies.'
       },
       {
         key: 'title', name: '拉尼亚凯亚超星系团', en: 'LANIAKEA SUPERCLUSTER', nameEn: 'Laniakea Supercluster', cls: 'is-title',
-        pos: new THREE.Vector3(-1.0, -16.0, 0),
+        pos: new THREE.Vector3(-1.2, -17.5, 0),
         desc: '直径约 5.2 亿光年，约 10 万个星系；2014 年由星系流场定义。',
         descEn: 'About 520 million light-years across, containing roughly 100,000 galaxies. Defined in 2014 by the flow field of galaxies.'
       }
@@ -724,9 +751,9 @@
      * 6. 交互：环绕 / 滚轮缩放 / 点击标签
      * ============================================================ */
     const view = {
-      yaw: 0.62, pitch: 0.30,
+      yaw: 0.60, pitch: 0.52,
       vy: 0, vp: 0,
-      dist: 112, distTarget: 112
+      dist: 96, distTarget: 96
     };
     const LIMIT = { pitch: 1.15, distMin: 56, distMax: 210 };
     const VIEW_SHIFT = { x: -0.108, y: 0.018 };
@@ -739,9 +766,9 @@
     }
 
     function reset() {
-      view.yaw = 0.62;
-      view.pitch = 0.30;
-      view.distTarget = 112;
+      view.yaw = 0.60;
+      view.pitch = 0.52;
+      view.distTarget = 96;
       view.vy = 0; view.vp = 0;
       hideTips(null);
     }
@@ -836,10 +863,10 @@
 
       // 核心光晕：轻微心跳，保持克制
       const pulse = 1 + Math.sin(t * 0.55) * 0.018 + (rm ? 0 : Math.sin(t * 1.7) * 0.006);
-      coreGlow.scale.set(9.0 * pulse, 7.5 * pulse, 1);
-      coreHot.scale.set(3.6 * pulse, 3.0 * pulse, 1);
-      coreGlow.material.opacity = 0.80 + Math.sin(t * 0.42) * 0.04;
-      coreHot.material.opacity = 0.86 + Math.sin(t * 0.9) * 0.06;
+      coreGlow.scale.set(10.5 * pulse, 8.5 * pulse, 1);
+      coreHot.scale.set(2.7 * pulse, 2.2 * pulse, 1);
+      coreGlow.material.opacity = 0.68 + Math.sin(t * 0.42) * 0.035;
+      coreHot.material.opacity = 0.56 + Math.sin(t * 0.9) * 0.05;
 
       if (pendingClick) handleClick(pendingClick);
 
