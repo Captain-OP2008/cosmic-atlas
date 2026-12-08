@@ -230,20 +230,21 @@
     // 拉尼亚凯亚是扁平的「超星系平面」，主干只有几条大河；先把方向收进
     // 5 个主分支（角度为艺术化示意），再补少量全向散丝做体积，画面才不散。
     const BRANCH = [
-      { th: 0.97, n: 40, len: 1.14, dim: 1.00 },
-      { th: -2.17, n: 34, len: 1.00, dim: 0.97 },
-      { th: -0.60, n: 30, len: 0.96, dim: 0.93 },
-      { th: 2.55, n: 26, len: 0.88, dim: 0.88 },
-      { th: -1.50, n: 22, len: 0.80, dim: 0.82 }
+      { th: 0.22, n: 48, len: 1.62, dim: 1.00, dy: -1.25 },
+      { th: 0.86, n: 46, len: 1.74, dim: 0.98, dy: -0.80 },
+      { th: 1.52, n: 42, len: 1.68, dim: 1.00, dy: -0.15 },
+      { th: 2.20, n: 36, len: 1.48, dim: 0.95, dy: 0.55 },
+      { th: 3.62, n: 22, len: 0.95, dim: 0.80, dy: 0 },
+      { th: -0.36, n: 6, len: 0.62, dim: 1.25, dy: 0.05, straight: 1 }
     ];
     const FAM = [];
     for (let b = 0; b < BRANCH.length; b++) {
       const br = BRANCH[b];
       for (let f = 0; f < br.n; f++) {
         FAM.push({
-          th: br.th + (rnd() - 0.5) * 0.62,
-          y0: (rnd() - 0.5) * 1.15,
-          curl: (rnd() < 0.78 ? 1 : -1) * (0.55 + rnd() * 0.60),
+          th: br.th + (rnd() - 0.5) * (br.straight ? 0.06 : 0.62),
+          y0: (rnd() - 0.5) * (br.straight ? 0.30 : 2.10) + (br.dy || 0),
+          curl: br.straight ? (rnd() - 0.5) * 0.12 : (rnd() < 0.78 ? 1 : -1) * (0.55 + rnd() * 0.60),
           len: br.len * (0.86 + rnd() * 0.30),
           ph: rnd() * TAU,
           wa: 0.34 + rnd() * 0.42,
@@ -648,25 +649,25 @@
     const LABELS = [
       {
         key: 'great', name: '巨引源', en: 'GREAT ATTRACTOR', nameEn: 'Great Attractor', cls: '',
-        pos: new THREE.Vector3(5.2, 7.6, -1.8),
+        pos: new THREE.Vector3(1.5, 7.0, -1.0),
         desc: '拉尼亚凯亚的引力中心，约 2.2 亿光年外。银河系正以约 600 km/s 向它运动。',
         descEn: 'The gravitational center of Laniakea, about 220 million light-years away. The Milky Way is falling toward it at roughly 600 km/s.'
       },
       {
         key: 'milky', name: '银河系', en: 'MILKY WAY', nameEn: 'Milky Way', cls: 'is-milky',
-        pos: new THREE.Vector3(26.0, 9.0, 30.0),
+        pos: new THREE.Vector3(16.0, 4.0, -6.0),
         desc: '我们所在的星系，位于拉尼亚凯亚外缘的一条纤维上。图中红点即此。',
         descEn: 'Our own galaxy, on a filament at the outskirts of Laniakea. It is the red dot in this view.'
       },
       {
         key: 'virgo', name: '室女座星系团', en: 'VIRGO CLUSTER', nameEn: 'Virgo Cluster', cls: '',
-        pos: new THREE.Vector3(12.0, -11.5, 32.0),
+        pos: new THREE.Vector3(6.0, -13.0, 30.0),
         desc: '离我们最近的星系团，约 5,400 万光年，包含上千个星系。',
         descEn: 'The nearest galaxy cluster to us, about 54 million light-years away, with more than a thousand galaxies.'
       },
       {
         key: 'title', name: '拉尼亚凯亚超星系团', en: 'LANIAKEA SUPERCLUSTER', nameEn: 'Laniakea Supercluster', cls: 'is-title',
-        pos: new THREE.Vector3(-1.2, -17.5, 0),
+        pos: new THREE.Vector3(12.0, -19.0, 0),
         desc: '直径约 5.2 亿光年，约 10 万个星系；2014 年由星系流场定义。',
         descEn: 'About 520 million light-years across, containing roughly 100,000 galaxies. Defined in 2014 by the flow field of galaxies.'
       }
@@ -751,9 +752,9 @@
      * 6. 交互：环绕 / 滚轮缩放 / 点击标签
      * ============================================================ */
     const view = {
-      yaw: 0.60, pitch: 0.52,
+      yaw: 0.50, pitch: 0.30,
       vy: 0, vp: 0,
-      dist: 96, distTarget: 96
+      dist: 92, distTarget: 92
     };
     const LIMIT = { pitch: 1.15, distMin: 56, distMax: 210 };
     const VIEW_SHIFT = { x: -0.108, y: 0.018 };
@@ -766,9 +767,9 @@
     }
 
     function reset() {
-      view.yaw = 0.60;
-      view.pitch = 0.52;
-      view.distTarget = 96;
+      view.yaw = 0.50;
+      view.pitch = 0.30;
+      view.distTarget = 92;
       view.vy = 0; view.vp = 0;
       hideTips(null);
     }
@@ -840,7 +841,7 @@
         Math.sin(view.pitch) * camDist + 4.0,
         Math.cos(view.yaw) * Math.cos(view.pitch) * camDist
       );
-      camera.lookAt(0, 1.0, 0);
+      camera.lookAt(-14, 1.0, 0);
 
       // 结构整体极缓慢地呼吸与自转
       const breathe = 1 + Math.sin(t * 0.17) * 0.006 + (rm ? 0 : Math.sin(t * 0.043) * 0.003);
