@@ -230,11 +230,12 @@
     // 拉尼亚凯亚是扁平的「超星系平面」，主干只有几条大河；先把方向收进
     // 5 个主分支（角度为艺术化示意），再补少量全向散丝做体积，画面才不散。
     const BRANCH = [
-      { th: 0.97, n: 40, len: 1.14, dim: 1.00 },
-      { th: -2.17, n: 34, len: 1.00, dim: 0.97 },
-      { th: -0.60, n: 30, len: 0.96, dim: 0.93 },
-      { th: 2.55, n: 26, len: 0.88, dim: 0.88 },
-      { th: -1.50, n: 22, len: 0.80, dim: 0.82 }
+      { th: 0.60, n: 32, len: 1.06, dim: 0.98 },
+      { th: 1.65, n: 40, len: 1.04, dim: 1.00 },
+      { th: 2.70, n: 44, len: 1.02, dim: 0.96 },
+      { th: -2.53, n: 42, len: 0.98, dim: 0.94 },
+      { th: -1.48, n: 40, len: 0.96, dim: 0.94 },
+      { th: -0.43, n: 34, len: 1.00, dim: 0.96 }
     ];
     const FAM = [];
     for (let b = 0; b < BRANCH.length; b++) {
@@ -242,7 +243,7 @@
       for (let f = 0; f < br.n; f++) {
         FAM.push({
           th: br.th + (rnd() - 0.5) * 0.52,
-          y0: (rnd() - 0.5) * 0.95,
+          y0: (rnd() - 0.5) * 1.50,
           curl: 0.72 + rnd() * 0.26,
           len: br.len * (0.90 + rnd() * 0.20),
           ph: rnd() * TAU,
@@ -253,7 +254,7 @@
       }
     }
     // 散丝：全向、短、暗，只负责让主干之间有细弱的连接感
-    for (let f = 0; f < 22; f++) {
+    for (let f = 0; f < 44; f++) {
       FAM.push({
         th: rnd() * TAU,
         y0: (rnd() - 0.5) * 1.6,
@@ -271,11 +272,11 @@
       // 一条弯曲的“丝绸纤维”：从核心附近出发，边向外扩张边绕轴旋转。
       const fam = FAM[(rnd() * FAM.length) | 0];
       const th0 = fam.th + (rnd() - 0.5) * 0.08;
-      const y0 = fam.y0 + (rnd() - 0.5) * 0.30;
-      const r0 = 3.0 + rnd() * 2.2;
-      const len = lay.len * fam.len * (0.97 + rnd() * 0.06);
-      const curl = fam.curl * lay.curl * (0.96 + rnd() * 0.08);
-      const phase = fam.ph + (rnd() - 0.5) * 0.06;
+      const y0 = fam.y0 + (rnd() - 0.5) * 0.34;
+      const r0 = 3.0 + rnd() * 2.6;
+      const len = lay.len * fam.len * (0.95 + rnd() * 0.09);
+      const curl = fam.curl * lay.curl * (0.94 + rnd() * 0.11);
+      const phase = fam.ph + (rnd() - 0.5) * 0.07;
       const waveAmp = lay.spread * fam.wa;
       const waveFreq = fam.wf;
       const brightBias = 0.86 + rnd() * 0.30;
@@ -295,8 +296,8 @@
         const th = th0 + curl * t + 0.16 * Math.sin(t * 5.2 + phase);
         const y = y0 * (1 - t * 0.55) +
           Math.sin(t * waveFreq * Math.PI + phase) * waveAmp * (0.25 + t * 0.75) +
-          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.02;
-        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.09 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.02;
+          Math.sin(t * 33 + phase * 1.9) * lay.spread * 0.032;
+        const braid = Math.sin(t * 24 + phase) * lay.spread * 0.12 + Math.sin(t * 41 + phase * 2.7) * lay.spread * 0.03;
         const x = Math.cos(th) * r + braid;
         const z = Math.sin(th) * r - braid * 0.6;
 
@@ -307,7 +308,7 @@
         else mix3(colorAt, C_CREAM, C_TIP, (q - 0.55) / 0.45);
 
         // 亮度沿纤维平滑变化（丝绸的光泽），不要逐点随机噪点
-        const sheen = 0.80 + 0.24 * Math.sin(t * 9.0 + phase * 2.0);
+        const sheen = 0.88 + 0.14 * Math.sin(t * 9.0 + phase * 2.0);
         const bright = Math.max(0.0, 0.58 + 1.05 * Math.exp(-Math.pow((t - 0.34) / 0.26, 2)) - 0.62 * t) * brightBias * (lay.dim || 1) * (fam.dim || 1) * sheen;
         // 根部饱满、向外逐渐收细变淡，像发丝而不是等粗的钢丝
         const taper = 0.18 + 0.95 * Math.pow(1 - t, 0.62);
@@ -366,9 +367,9 @@
     /* 三层发丝：核心密织 / 主纤维 / 外梢。层数从 4 减到 3、外梢压暗，
      * 让画面只剩「一大束主河流 + 少量尾部细丝」，而不是四层叠加的乱麻。 */
     const LAYERS = [
-      { n: isLow ? 44 : 130, samples: isLow ? 48 : 56, len: 12, size: 0.62, spin: 2.4, spread: 0.30, curl: 1.10, width: 0.24, dim: 1.00, uf: 7.0, isMain: true },
-      { n: isLow ? 92 : 290, samples: isLow ? 80 : 104, len: 32, size: 0.85, spin: 1.3, spread: 0.60, curl: 1.05, width: 0.26, dim: 1.00, uf: 9.0 },
-      { n: isLow ? 30 : 96, samples: isLow ? 120 : 150, len: 56, size: 0.44, spin: 0.72, spread: 1.00, curl: 0.88, width: 0.21, dim: 0.46, uf: 11.0 }
+      { n: isLow ? 104 : 300, samples: isLow ? 48 : 56, len: 12, size: 0.62, spin: 2.4, spread: 0.30, curl: 1.10, width: 0.16, dim: 1.06, uf: 7.0, isMain: true },
+      { n: isLow ? 204 : 560, samples: isLow ? 80 : 104, len: 32, size: 0.85, spin: 1.3, spread: 0.60, curl: 1.05, width: 0.18, dim: 1.06, uf: 9.0 },
+      { n: isLow ? 66 : 190, samples: isLow ? 120 : 150, len: 56, size: 0.44, spin: 0.72, spread: 1.00, curl: 0.88, width: 0.14, dim: 0.56, uf: 11.0 }
     ];
     for (let L = 0; L < LAYERS.length; L++) {
       const lay = LAYERS[L];
