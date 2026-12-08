@@ -99,10 +99,13 @@ js/
   feat-sky.js          02 章今晚天空模态（#sol-sky，地平线图 + 数据表 + JSON 导出）
   postfx.js             后处理
   ui.js                 12 章 DOM 渲染、顶部标签栏、HUD、灯箱、光标
+  music.js              背景音乐：两首 Cosmic Horizons 顺序轮播，首次交互后自动播放，HUD ♪ 开关
   boot.js               渲染器、主循环、标签页状态机、四色幕布、懒加载、输入层、性能自适应
+assets/audio/           两首背景音乐（Cosmic Horizons，ACE Music 生成，本地打包）
 assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        13 张卫星 / 冥王星 / 银河贴图源文件（原始下载图与许可文件在 raw/）
 tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、自检（ephem-test.js / galaxy-test.js / smoke.js，改完先跑 smoke.js）
+vendor/fonts/           Public Sans / Inter / DM Mono latin 子集 woff2（6 个，OFL 授权，零网络）
 vendor/three.global.js  three.js r169
 shots/                  验收截图
 .backup-v1/             v1 存档（11 章长卷），不参与构建
@@ -123,6 +126,7 @@ shots/                  验收截图
 - 键盘：`j k / PageUp PageDown / Home End` 切章；`← → / ↑ ↓` 在声明了 `arrowKeys` 的场景章（00/01/02/03/05/06/07）里旋转/俯仰画面，其余章（04/08/09/10/11）用于切章；`Esc` 复位当前章（场景视角 + 本章控件参数），`Tab` 可达所有控件，`Enter / Space` 激活；06 章空格暂停/播放；03 章 `←/→` 环绕、`↑/↓` 俯仰、`+/-` 缩放
 - 切章：点击顶部标签，或由 Hero 的「开始旅程」按钮进入第一章
 - 语言：右上角 `EN / 中文` 切换中英版；切换会记住选择（`localStorage`）并保持当前章节，URL 里也会带上 `?lang=`
+- 背景音乐：首次点击或按键后自动响起，两首顺序轮播；HUD 右侧 `♪` 按钮暂停 / 恢复，选择记在 `localStorage`（`cosmos-bgm`）
 - 当前章节的进度条、章名与坐标在 HUD 同步
 - 关于：右上角「关于」按钮，或首页右下角的身份卡，打开作者 / 分工 / AI 用法说明；`Esc` 关闭
 - URL 深链：`index.html#ch-solar` 直接落在太阳系章；切章会更新 hash；`index.html?lang=en#ch-solar` 直接落在英文版太阳系章
@@ -142,6 +146,7 @@ shots/                  验收截图
 
 ## 数据与影像来源
 
+- 背景音乐：两首《Cosmic Horizons》（2:58，mp3）由 ACE Music（acemusic.ai）生成，作者卞优宜；本地打包在 `assets/audio/`，仅作本站背景音乐使用。
 - 行星、太阳、任务、载具的数字统一登记在 `js/data.js`，口径来自 NASA / ESA / IAU 公开数据：宇宙年龄 137.87 亿年（Planck 2018）、可观测宇宙半径 465 亿光年、太阳质量占太阳系 99.86%、LIGO 首次探测引力波 2015-09-14、M87* 首张照片 2019-04-10、Sgr A* 2022-05-12 等。
 - 行星贴图：Solar System Scope Textures（CC BY 4.0），本地重采样（4096 / 3072 / 2048 px 三档）后内联。
 - 卫星与冥王星贴图（`js/tex-moons.js`，1024×512）：Io / Europa / Titan / Enceladus / Rhea / Phobos / Triton / Charon / Pluto 为 NASA / JPL / USGS / SwRI 任务影像衍生的全球地图（公有领域）；Ganymede 与 Callisto 全球地图由 Björn Jónsson（bjj.mmedia.is）用 Voyager / Galileo PDS 数据制作，作者要求署名；Deimos 为 P. Stooke《Stooke Small Bodies Maps V3.0》（NASA PDS, 2015，CC0 1.0）。银河背景 `stars_milky_way` 与行星贴图同源（Solar System Scope，CC BY 4.0）。Triton / Charon / Pluto / Europa 的极区原始影像缺失，用邻近纬度平均色补边；Deimos 原图过暗，做过百分位亮度拉伸。

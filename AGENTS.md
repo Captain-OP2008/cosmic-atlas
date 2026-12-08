@@ -76,7 +76,7 @@
 - 字号阶（px）：`12 · 14 · 16 · 18 · 22 · 29 · 36 · 48`；移动端整阶降一档。中文正文 17px / 行高 1.75。
 - 字距：中文 `0.02em`；DM Mono 微标签 `0.32em`；标题 `0`。
 - 行宽：正文 36–42 个汉字/行（≈ 68ch）；标题 ≤ 18 字/行。
-- 三族均为 OFL 开源字体，可本地打包进 `vendor/fonts/` 并保持零网络；未打包前用系统回退栈，靠字号、字重、字距维持同一调性。
+- 三族均为 OFL 开源字体，latin 子集已本地打包进 `vendor/fonts/`（6 个 woff2，`@font-face` 在 `css/main.css` 顶部），保持零网络；中文按回退栈用系统字体（PingFang SC / HarmonyOS Sans SC / Noto Sans SC / Microsoft YaHei）。
 
 ### 2.3 栅格与版面
 
@@ -289,10 +289,13 @@ js/
   feat-sky.js           02 章今晚天空模态（#sol-sky：地点/时刻/地平线图/月相/JSON 导出）
   postfx.js             后处理
   ui.js                 12 章 DOM 渲染、顶部标签栏、HUD、灯箱、光标
+  music.js              背景音乐：两首 Cosmic Horizons 顺序轮播，首次交互后自动播放，HUD ♪ 开关
   boot.js               渲染器、主循环、标签页状态机、四色幕布转场、懒加载、输入层、性能自适应
+assets/audio/           两首背景音乐（Cosmic Horizons，ACE Music 生成，本地打包）
 assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        卫星/冥王星全球地图源图与最终 jpg（PD/CC0/CC BY/署名）
 tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、ephem-test.js / galaxy-test.js / smoke.js（12 章回归，改完先跑）
+vendor/fonts/           Public Sans / Inter / DM Mono 的 latin 子集 woff2（6 个，OFL，零网络）
 vendor/three.global.js  three.js r169
 shots/                  验收截图
 .backup-v1/             v1 存档，不参与构建
