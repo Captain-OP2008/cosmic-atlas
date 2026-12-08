@@ -69,6 +69,7 @@
     <span class="hud-chapter" id="hud-chapter">00 / 11</span>
     <button class="about-btn" id="about-btn" type="button" aria-haspopup="dialog" aria-controls="about" data-i18n="about-btn">关于</button>
     <button class="lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文版">EN</button>
+    <button class="lang-toggle music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="播放背景音乐">♪</button>
   </div>
 </header>
 
@@ -129,6 +130,9 @@
            data-part="终章" data-h="100" data-coord="RA 16h04m · DEC +45°52′" id="ch-finale"></section>
 
 </main>
+
+<!-- 背景音乐：首次用户交互后自动播放，两首顺序轮播 -->
+<audio id="bgm" preload="none" aria-hidden="true"></audio>
 
 <!-- ============ 关于作者 / About ============ -->
 <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
@@ -201,6 +205,7 @@
 <!-- 运行时 -->
 <script src="js/postfx.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/music.js"></script>
 <script src="js/boot.js"></script>
 
 </body>

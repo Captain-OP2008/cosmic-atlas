@@ -74,13 +74,15 @@ allJs.forEach(function (src) {
 /* ============================================================
  * 2. 音频移除 / 零网络 / 零 ESM
  * ============================================================ */
-check('index.html 无音频按钮', !/sound-toggle|audio-ambient|COSMOS_AUDIO/.test(html), '');
-check('index.html 无 audio 元素', !/<audio\b/.test(html), '');
+check('index.html 含音乐开关', /id="music-toggle"/.test(html), '');
+check('index.html 含 audio 元素', /<audio id="bgm"/.test(html), '');
+check('index.html 引用 js/music.js', /<script src="js\/music\.js"/.test(html), '');
 var cssText = read('css/main.css') + read('css/solar.css') + read('css/solar-sky.css') +
   read('css/collision.css') + read('css/deep.css') + read('css/cosmos.css') + read('css/human.css');
-check('CSS 无 .sound-toggle 残留', !/sound-toggle/.test(cssText), '');
+check('CSS 含音乐开关样式', /\.music-toggle\s*\{/.test(cssText), '');
 var jsAll = listJs('js').map(function (f) { return read(f); }).join('\n');
-check('JS 无 audio 模块残留', !/COSMOS_AUDIO|audio-ambient|AmbientAudio/.test(jsAll), '');
+check('music.js 含两首曲目', /cosmic-horizons\.mp3[\s\S]*cosmic-horizons-2\.mp3/.test(read('js/music.js')), '');
+check('JS 无旧音频模块残留', !/COSMOS_AUDIO|audio-ambient|AmbientAudio/.test(jsAll), '');
 
 check('index.html 无外链 script/link', !/<(script|link)[^>]*(src|href)="https?:/.test(html), '');
 check('JS 无 fetch/XHR', !/\bfetch\s*\(|XMLHttpRequest/.test(jsAll), '');
