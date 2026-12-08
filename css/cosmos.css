@@ -215,7 +215,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   color: var(--fg-3);
 }
@@ -272,7 +272,7 @@
 .cz-range-label {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -355,7 +355,7 @@
 .cz-curve-grid text {
   fill: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .cz-curve .axis { stroke: rgba(255, 255, 255, 0.36); stroke-width: 1; }
@@ -400,7 +400,7 @@
 .cz-curve-ax {
   fill: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* ----- 图例（公共 .legend 提供排版，这里只补色标） ----- */
@@ -456,7 +456,7 @@
   right: 0;
   bottom: 0;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--fg-2);
   text-align: left;
@@ -472,7 +472,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   color: var(--fg-3);
 }

@@ -193,7 +193,7 @@
   background: transparent;
   color: var(--carbon-30);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
@@ -514,7 +514,7 @@
 .sol-sky-input {
   width: 118px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 
@@ -530,7 +530,7 @@
 .sol-sky-err {
   margin: -4px 0 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--nasa-red);
 }
@@ -545,7 +545,7 @@
 
 .sol-sky-clock-utc {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--spacesuit-white);
@@ -570,7 +570,7 @@
   border: 1px solid var(--carbon-70);
   background: transparent;
   color: var(--carbon-10);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -604,7 +604,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--carbon-20);
   cursor: pointer;
@@ -706,7 +706,7 @@
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--carbon-10);
 }
 
@@ -735,7 +735,7 @@
   background: var(--carbon-black);
   border-bottom: 1px solid var(--carbon-70);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -783,7 +783,7 @@
 
 .sol-sky-empty {
   padding: 24px 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--carbon-40);
 }
 

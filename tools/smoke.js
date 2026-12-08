@@ -9,7 +9,7 @@
  *   · index.html 的 12 个 section[data-stage] 与 js/ 中的 registerStage 一一对应
  *   · 12 章 content 注册齐全、必备字段完整、lead 长度与营销词
  *   · 英文层（data-en.js / content-en.js）12 章覆盖，且主标题不含 CJK
- *   · 音频功能已移除（index.html / css / js 无 audio、sound-toggle 残留）
+ *   · 背景音乐已接入（index.html #music-toggle / #bgm / js/music.js，两首曲目本地打包）
  *   · 零网络：无外链 script/link、无 fetch/XMLHttpRequest、无 ESM
  *   · 行星贴图按需注入：index.html 不静态加载 tex-solar.js / tex-moons.js，
  *     boot.js 有 TEX_STAGES 注入逻辑

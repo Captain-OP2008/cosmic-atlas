@@ -61,7 +61,7 @@
 .hm-sub4 {
   margin: 0 0 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -94,7 +94,7 @@
 }
 .hm-year-v {
   font-family: var(--font-mono);
-  font-size: clamp(38px, 3.6vw, 54px);
+  font-size: clamp(36px, 3.6vw, 48px);
   line-height: 0.95;
   letter-spacing: -0.01em;
   color: var(--spacesuit-white);
@@ -109,7 +109,7 @@
 .hm-hist-sub {
   margin: 5px 0 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--fg-3);
   white-space: nowrap;
@@ -222,7 +222,7 @@
 }
 .hm-ev-en {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -272,13 +272,13 @@
 .hm-chart .s-tick {
   fill: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.04em;
 }
 .hm-chart .s-val {
   fill: var(--fg-2);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
 }
 .hm-chart .s-bar { fill: var(--nasa-blue); }
 .hm-chart .s-bar-hist { fill: var(--carbon-50); }
@@ -289,14 +289,14 @@
   stroke-dasharray: 3 2;
 }
 
-.hm-legend { margin-top: 8px; gap: 10px var(--s3); font-size: 10px; }
+.hm-legend { margin-top: 8px; gap: 10px var(--s3); font-size: 11px; }
 .hm-legend .legend-dot { width: 8px; height: 8px; }
 .hm-legend-dot.is-dev { background: transparent; border: 1px solid var(--nasa-blue); }
 .hm-legend-dot.is-hist { background: var(--carbon-50); }
 
 .hm-note {
   margin: 8px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   color: var(--fg-3);
 }
@@ -325,7 +325,7 @@
 .hm-xrow-val {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fg-3);
   text-align: right;
 }
@@ -366,14 +366,14 @@
   padding: 1px 5px;
   border: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--fg-3);
   white-space: nowrap;
 }
 .hm-vcard-en {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -383,12 +383,12 @@
 }
 .hm-vcard-metrics {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .hm-vcard-meta {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fg-3);
   white-space: nowrap;
   overflow: hidden;
@@ -421,7 +421,7 @@
 .hm-plan:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .hm-plan-hor {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
@@ -433,7 +433,7 @@
 .hm-plan-name { font-size: var(--fs-14); font-weight: 700; color: var(--fg); }
 .hm-plan-en {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -442,14 +442,14 @@
   text-overflow: ellipsis;
 }
 .hm-plan-agency {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fg-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .hm-plan-desc {
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.5;
   color: var(--fg-3);
   display: -webkit-box;
@@ -472,7 +472,7 @@
   margin-bottom: var(--s1);
 }
 .hm-calc-head .hm-sub3 { margin-bottom: 0; }
-.hm-calc-tag { font-size: 9px; letter-spacing: 0.14em; }
+.hm-calc-tag { font-size: 11px; letter-spacing: 0.14em; }
 
 .hm-speeds {
   display: flex;
@@ -488,7 +488,7 @@
   background: rgba(0, 0, 0, 0.3);
   color: var(--fg-2);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   cursor: pointer;
 }
@@ -510,7 +510,7 @@
 }
 .hm-result-v {
   font-family: var(--font-mono);
-  font-size: clamp(20px, 2vw, 28px);
+  font-size: clamp(18px, 2vw, 29px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--spacesuit-white);
@@ -519,14 +519,14 @@
 .hm-result-l { font-size: var(--fs-14); color: var(--fg-2); }
 .hm-result-s {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fg-3);
 }
 
 .hm-kg-row { display: flex; align-items: center; gap: 10px; }
 .hm-kg-label {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -562,10 +562,10 @@
   background: rgba(255, 255, 255, 0.02);
 }
 .hm-w.is-earth { border-left-color: var(--accent); }
-.hm-w .u-kicker { width: 100%; font-size: 9px; }
+.hm-w .u-kicker { width: 100%; font-size: 11px; }
 .hm-w-v {
   font-family: var(--font-mono);
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(18px, 2vw, 22px);
   color: var(--spacesuit-white);
   font-variant-numeric: tabular-nums;
 }
@@ -607,10 +607,10 @@
 }
 .hm-tl-dot { width: 6px; height: 6px; justify-self: center; background: var(--carbon-40); }
 .hm-tl-row:hover .hm-tl-dot { background: var(--accent); }
-.hm-tl-text { font-size: 11.5px; line-height: 1.45; color: var(--fg-2); }
+.hm-tl-text { font-size: 11px; line-height: 1.45; color: var(--fg-2); }
 .hm-tl-plan {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--fg-3);
   text-align: right;
@@ -646,11 +646,11 @@
   line-height: 1.75;
   color: var(--fg-2);
 }
-.hm-drawer-src { margin: 4px 0 0; font-size: 10px; line-height: 1.6; color: var(--fg-3); }
+.hm-drawer-src { margin: 4px 0 0; font-size: 11px; line-height: 1.6; color: var(--fg-3); }
 .hm-drawer-h4 {
   margin: var(--s3) 0 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -672,7 +672,7 @@
   border: 1px solid var(--line);
   background: var(--carbon-90);
 }
-.hm-figcap { margin-top: 6px; font-size: 10px; line-height: 1.55; color: var(--fg-3); }
+.hm-figcap { margin-top: 6px; font-size: 11px; line-height: 1.55; color: var(--fg-3); }
 .hm-noimg {
   display: flex;
   align-items: center;
@@ -682,7 +682,7 @@
   border: 1px dashed var(--line-strong);
   color: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
 }
 
@@ -697,7 +697,7 @@
 .hm-poster-cap {
   margin: 6px 0 0;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--fg-3);
   text-align: center;
@@ -708,7 +708,7 @@
 .hm-svg .s-tag {
   fill: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.14em;
 }
 
@@ -720,7 +720,7 @@
 }
 .hm-facts-list dt {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--fg-3);
 }
@@ -790,13 +790,13 @@
   .hm-hist-panel { display: flex; flex-direction: column; }
   .hm-events { max-height: min(380px, 52vh); }
   .hm-hist-head { align-items: center; }
-  .hm-year-v { font-size: 34px; }
+  .hm-year-v { font-size: 36px; }
   .hm-hist-meta,
   .hm-hist-sub { display: none; }
   .hm-veh-grid,
   .hm-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-veh-extra { grid-template-columns: 1fr; }
-  .hm-chart .s-label { font-size: 10px; }
+  .hm-chart .s-label { font-size: 11px; }
 }
 
 @media (max-width: 620px) {
@@ -818,7 +818,7 @@
 
 /* ---------- 低高度视口 ---------- */
 @media (max-height: 720px) and (min-width: 861px) {
-  .hm-year-v { font-size: clamp(32px, 3vw, 42px); }
+  .hm-year-v { font-size: clamp(29px, 3vw, 36px); }
   .hm-hist-stat { margin-top: var(--s1); }
 }
 
