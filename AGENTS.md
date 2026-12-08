@@ -261,8 +261,8 @@ css/
 js/
   glsl-lib.js           共享 GLSL
   lib-core.js           stage/widget/content 注册表、事件总线、DOM、纹理加载、拾取
-  tex-solar.js          13 张行星贴图（data URL）
-  tex-moons.js          13 张卫星/冥王星/银河贴图（data URL，紧随 tex-solar.js）
+  tex-solar.js          13 张行星贴图（data URL，按需注入：02/03/11 章前才加载）
+  tex-moons.js          13 张卫星/冥王星/银河贴图（data URL，紧随 tex-solar 注入）
   ephem.js              星历引擎：JPL 近似行星根数 + Meeus 月球 + 卫星/天象/天空坐标（1800–2100）
   galaxy-model.js       星系碰撞模型（Toomre 限制性 N 体）：6 场景 / 1.2 万恒星初始条件 / 积分 / 分享编码
   data.js               全站唯一数据源
@@ -292,13 +292,13 @@ js/
   boot.js               渲染器、主循环、标签页状态机、四色幕布转场、懒加载、输入层、性能自适应
 assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        卫星/冥王星全球地图源图与最终 jpg（PD/CC0/CC BY/署名）
-tools/                  贴图与照片构建脚本（Python + Pillow）、ephem-test.js
+tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、ephem-test.js / galaxy-test.js / smoke.js（12 章回归，改完先跑）
 vendor/three.global.js  three.js r169
 shots/                  验收截图
 .backup-v1/             v1 存档，不参与构建
 ```
 
-- 新增 `js` 文件必须按依赖顺序加进 `index.html`（在 `boot.js` 之前）；新增 stage 必须同时有同名 `data-stage` 章节和对应的 `content-*.js` 条目。
+- 新增 `js` 文件必须按依赖顺序加进 `index.html`（在 `boot.js` 之前）；新增 stage 必须同时有同名 `data-stage` 章节和对应的 `content-*.js` 条目。例外：`tex-solar.js` / `tex-moons.js` 由 `boot.js` 的 `TEX_STAGES` 在进入 02/03/11 章前动态注入，不进 `index.html`——新增用行星贴图的章节要把 stage 名加进 `TEX_STAGES`。
 - 双语：`i18n.js` 在 `lib-core.js` 之后、其余脚本之前加载，确定 `COSMOS.i18n.lang`（`?lang=` > localStorage > 默认中文）；`data-en.js` 紧随 `data.js`、`content-en.js` 紧随 `content-*.js`，只在英文模式覆盖英文层，不改中文原文。HUD 右侧 `#lang-toggle` 切换语言：写 localStorage → 带 hash 整页重载（当前章节保持），幕布负责过渡。
 - 改章节结构要三处同改：`index.html`、对应的 `js/content-*.js`、`README.md` 表格。
 - 版式有两套：默认 3D 分割章（整章固定 100vh，文案栏内部滚动），以及 `ui.js` 的 `FLOW_CHAPTERS`（history / vehicles / future）走文档流（整章滚动）；新增文档流章节要把 id 加进那张表。

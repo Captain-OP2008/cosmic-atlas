@@ -37,6 +37,8 @@
     blendWindow: 0.5,       // 转场窗口，单位：视口高度
                             // 必须 ≤0.5，才能让 blend=1 与「下一章到视口中心、activeIndex 切换」对齐
     preloadDelay: 150,      // 后台预建 stage 的间隔（ms）
+    keepRadius: 2,          // stage 常驻半径：只保留 activeIndex±2，其余在切章后 dispose
+                            // （几何/材质/RT 释放；贴图纹理由 COSMOS.tex 缓存复用，重进时重建约 100–280ms，藏在幕布下）
     perfWarmup: 3.2,        // 启动后多少秒才看帧率
     perfWindow: 72          // 多少帧统计一次
   };
@@ -517,10 +519,15 @@
     // 5) 预建当前章与下一章
     setLoader(0.38, T('正在点燃第一颗恒星…', 'Igniting the first star…'));
     await tick();
+    if (stageNeedsTextures(activeIndex) && !COSMOS.TEX) {
+      setLoader(0.44, T('正在载入行星贴图…', 'Loading planet maps…'));
+    }
+    await stageReadyFor(activeIndex);
     getStage(activeIndex);
 
     setLoader(0.62, T('正在铺开星际介质…', 'Spreading the interstellar medium…'));
     await tick();
+    await stageReadyFor(Math.min(sections.length - 1, activeIndex + 1));
     getStage(Math.min(sections.length - 1, activeIndex + 1));
 
     setLoader(0.84, T('正在校准曝光…', 'Calibrating exposure…'));
@@ -540,6 +547,7 @@
 
     hideLoader();
     startLoop();
+    warmTextures();   // 首帧之后再预取行星贴图，不和首屏抢主线程
     preloadRest();
   }
 
@@ -690,6 +698,20 @@
 
   function commitTab(i) {
     if (i === activeIndex) { transitionEnd(); return; }
+    // 幕布已盖住屏幕：等贴图注入再换场；失败也继续（场景自带兜底）
+    if (stageNeedsTextures(i) && !COSMOS.TEX) {
+      const target = i;
+      ensureTextures().then(
+        function () { commitTabNow(target); },
+        function () { commitTabNow(target); }
+      );
+      return;
+    }
+    commitTabNow(i);
+  }
+
+  function commitTabNow(i) {
+    if (i === activeIndex) { transitionEnd(); return; }
     const leaving = stages[activeIndex];
     if (leaving && typeof leaving.leave === 'function') {
       try { leaving.leave(); } catch (e) { reportError('leave#' + activeIndex, e); }
@@ -703,6 +725,7 @@
     if (sec && sec.scrollTop) sec.scrollTop = 0;
 
     ensureAround(activeIndex);
+    evictStages(activeIndex);
     const entering = stages[activeIndex];
     if (entering && typeof entering.enter === 'function') {
       try { entering.enter(); } catch (e) { reportError('enter#' + activeIndex, e); }
@@ -727,6 +750,26 @@
     }
   }
 
+  function goInstant(i) {
+    const leaving = stages[activeIndex];
+    if (leaving && typeof leaving.leave === 'function') {
+      try { leaving.leave(); } catch (e) { reportError('leave#instant', e); }
+    }
+    activeIndex = i;
+    activeAt = performance.now() - 10000;
+    ensureAround(activeIndex);
+    evictStages(activeIndex);
+    const entering = stages[activeIndex];
+    if (entering && typeof entering.enter === 'function') {
+      try { entering.enter(); } catch (e) { reportError('enter#instant', e); }
+    }
+    try {
+      if (sections[i] && sections[i].id) history.replaceState(null, '', '#' + sections[i].id);
+    } catch (e) { /* ignore */ }
+    updateProgress();
+    renderFrame();
+  }
+
   function tabGo(i, instant) {
     if (!sections.length) return;
     if (typeof i === 'string') {
@@ -742,22 +785,15 @@
     i = clamp(Math.round(i), 0, sections.length - 1);
 
     if (instant || reduceMotion) {
-      const leaving = stages[activeIndex];
-      if (leaving && typeof leaving.leave === 'function') {
-        try { leaving.leave(); } catch (e) { reportError('leave#instant', e); }
+      if (stageNeedsTextures(i) && !COSMOS.TEX) {
+        const target = i;
+        ensureTextures().then(
+          function () { goInstant(target); },
+          function () { goInstant(target); }
+        );
+        return;
       }
-      activeIndex = i;
-      activeAt = performance.now() - 10000;
-      ensureAround(activeIndex);
-      const entering = stages[activeIndex];
-      if (entering && typeof entering.enter === 'function') {
-        try { entering.enter(); } catch (e) { reportError('enter#instant', e); }
-      }
-      try {
-        if (sections[i] && sections[i].id) history.replaceState(null, '', '#' + sections[i].id);
-      } catch (e) { /* ignore */ }
-      updateProgress();
-      renderFrame();
+      goInstant(i);
       return;
     }
 
@@ -774,6 +810,53 @@
   /* ============================================================
    * Stage 管理
    * ============================================================ */
+  /* --- 行星贴图按需注入 ------------------------------------------------
+   * tex-solar.js / tex-moons.js 合计约 9MB 的 data URL，只有 02 太阳系、
+   * 03 行星对比、11 终章（地球）用得到；首屏 hero / overview 全是程序化
+   * 纹理。改为进入相关章节前再注入，首屏少解析约 9MB。
+   * tex-solar 必须先于 tex-moons：后者是扩展 COSMOS.TEX，不是覆盖。
+   */
+  const TEX_STAGES = { solar: 1, compare: 1, paleblue: 1 };
+  let texReady = null;
+
+  function stageNeedsTextures(i) {
+    const sec = sections[i];
+    return !!(sec && sec.dataset && TEX_STAGES[sec.dataset.stage]);
+  }
+
+  function injectScript(src) {
+    return new Promise(function (resolve, reject) {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('脚本加载失败: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function ensureTextures() {
+    if (COSMOS.TEX) return Promise.resolve();
+    if (texReady) return texReady;
+    texReady = injectScript('js/tex-solar.js')
+      .then(function () { return injectScript('js/tex-moons.js'); })
+      .catch(function (e) {
+        texReady = null;   // 允许重试；场景侧仍有程序化兜底
+        reportError('textures', e);
+        throw e;
+      });
+    return texReady;
+  }
+
+  /* 只有该章真的需要贴图才等；失败也放行，场景自带兜底 */
+  function stageReadyFor(i) {
+    if (!stageNeedsTextures(i) || COSMOS.TEX) return Promise.resolve();
+    return ensureTextures().catch(function () { });
+  }
+
+  function warmTextures() {
+    ensureTextures().catch(function () { /* 已 reportError */ });
+  }
+
   function qualityFor() {
     if (isMobile) return 'medium';
     if (dprCeil < 1.15) return 'low';
@@ -864,14 +947,35 @@
   }
 
   function ensureAround(i) {
+    // 先建目标章（切章后立即要渲染它），再补邻居；远处章节会在 evictStages 里释放
+    getStage(i);
     const from = Math.max(0, i - 1);
     const to = Math.min(sections.length - 1, i + CFG.preloadAhead);
-    for (let k = from; k <= to; k++) getStage(k);
+    for (let k = from; k <= to; k++) {
+      if (k !== i) getStage(k);
+    }
+  }
+
+  /**
+   * stage 常驻上限：只保留 activeIndex±CFG.keepRadius。
+   * 远处的 stage 在切章完成后 dispose（几何/材质/渲染目标），贴图纹理由 COSMOS.tex 全局缓存跨场景复用、不重复解码；
+   * 再切回来时由 ensureAround/getStage 重建（约 100–280ms，幕布遮住）。
+   */
+  function evictStages(center) {
+    for (let i = 0; i < stages.length; i++) {
+      if (!stages[i] || Math.abs(i - center) <= CFG.keepRadius) continue;
+      try {
+        if (typeof stages[i].dispose === 'function') stages[i].dispose();
+      } catch (e) { reportError('dispose#' + i, e); }
+      stages[i] = null;
+    }
   }
 
   async function preloadRest() {
     for (let i = 2; i < sections.length; i++) {
       if (stages[i]) continue;
+      // 常驻预算外的章节等切过去时再建（见 keepRadius / evictStages）
+      if (Math.abs(i - activeIndex) > CFG.keepRadius) continue;
       // 建一个 stage 要 100–280ms（着色器编译 + 几何上传），放在空闲时段做，
       // 避免和首批交互抢主线程；不支持 requestIdleCallback 时用更长的定时兜底。
       await new Promise(function (r) {
@@ -883,6 +987,7 @@
         }
       });
       if (document.hidden) return;
+      await stageReadyFor(i);
       getStage(i);
     }
   }

@@ -9,7 +9,7 @@
  * 组件只写 COSMOS.state，不直接碰 3D：
  *   COSMOS.state.compact = { mode:'blackhole'|'neutronstar'|'whitedwarf', mass }
  *   COSMOS.state.stellar = { mass, phase }
- * scene-compact.js / scene-stellar-life.js 每帧读取并做插值。
+ * scene-compact.js 每帧读取并做插值。
  * ============================================================ */
 (function (COSMOS) {
   'use strict';

@@ -89,7 +89,7 @@ COSMOS.registerStage(id, function (ctx) {
     resize(w, h) {},                    // 可选
     enter() {},                         // 可选：成为当前章节时调用
     leave() {},                         // 可选：离开时调用
-    dispose() {},                       // 可选
+    dispose() {},                       // 可选；boot 会在章节离开常驻半径（keepRadius）后主动调用，必须可重入——再次 getStage 会重新 factory
     bloom: { strength, radius, threshold }  // 可选：覆盖默认泛光
   };
 });

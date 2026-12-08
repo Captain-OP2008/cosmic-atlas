@@ -4,6 +4,22 @@
 
 ---
 
+## Quick start (English)
+
+No build step, no package manager, no network access. Everything — textures, fonts, ephemeris data, photographs — ships inside this folder.
+
+1. Unzip the project.
+2. Double-click `index.html`. Chrome or Edge recommended; Firefox and Safari also work.
+3. Optional, for a clean URL: serve the folder with any static server (`npx serve .`, `python -m http.server`) and open the address it prints.
+
+**Controls.** Drag to rotate · scroll or pinch to zoom · click the numbered tabs along the top to change chapter · `Esc` resets the current chapter · `ABOUT` (top right) opens the author panel · `EN / 中文` switches language. Deep links look like `index.html#ch-solar`.
+
+**Requirements.** Any WebGL2-capable browser from the last three years. Nothing is installed, nothing is fetched, nothing phones home.
+
+**Verified on.** Windows 11 · Chrome and Edge · desktop 1920×1080 and mobile 390×844.
+
+---
+
 ## 你会看到什么
 
 首页是一整屏可以拖动的银河：镜头在 3 秒内从远处推进，拖动可旋转，滚轮 / 双指可放大也可缩小，点击核球会俯冲并进入第一章。
@@ -45,7 +61,7 @@
 ### 文件结构
 
 ```
-index.html              页面骨架：12 个 section + 顶部标签栏 + #curtain 幕布 + HUD 语言切换
+index.html              页面骨架：12 个 section + 顶部标签栏 + #curtain 幕布 + HUD（语言开关）
 css/
   main.css              token、HUD、标签栏、四色幕布、面板布局、公共组件
   solar.css / deep.css / cosmos.css / human.css
@@ -56,8 +72,8 @@ js/
   glsl-lib.js           共享 GLSL
   lib-core.js           stage/widget/content 注册表、事件总线、DOM、纹理加载、拾取
   i18n.js               双语层：语言检测（?lang / localStorage）、T(zh,en)、静态文案与章节名替换、HUD 切换按钮
-  tex-solar.js          13 张行星贴图（data URL）
-  tex-moons.js          13 张卫星 / 冥王星 / 银河贴图（data URL，追加到 COSMOS.TEX）
+  tex-solar.js          13 张行星贴图（data URL，按需注入：02/03/11 章前才加载）
+  tex-moons.js          13 张卫星 / 冥王星 / 银河贴图（data URL，追加到 COSMOS.TEX，紧随 tex-solar 注入）
   ephem.js              星历引擎：行星 / 月球 / 卫星位置、地平坐标、天象事件（1800—2100）
   galaxy-model.js       星系碰撞引擎：限制性 N 体（两核 + 1.2 万恒星）、kpc/Myr 单位、潮汐尾与环、分享编码
   data.js               全站唯一数据源
@@ -86,7 +102,7 @@ js/
   boot.js               渲染器、主循环、标签页状态机、四色幕布、懒加载、输入层、性能自适应
 assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        13 张卫星 / 冥王星 / 银河贴图源文件（原始下载图与许可文件在 raw/）
-tools/                  贴图与照片构建脚本（Python + Pillow / Node）
+tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、自检（ephem-test.js / galaxy-test.js / smoke.js，改完先跑 smoke.js）
 vendor/three.global.js  three.js r169
 shots/                  验收截图
 .backup-v1/             v1 存档（11 章长卷），不参与构建
@@ -108,9 +124,19 @@ shots/                  验收截图
 - 切章：点击顶部标签，或由 Hero 的「开始旅程」按钮进入第一章
 - 语言：右上角 `EN / 中文` 切换中英版；切换会记住选择（`localStorage`）并保持当前章节，URL 里也会带上 `?lang=`
 - 当前章节的进度条、章名与坐标在 HUD 同步
+- 关于：右上角「关于」按钮，或首页右下角的身份卡，打开作者 / 分工 / AI 用法说明；`Esc` 关闭
 - URL 深链：`index.html#ch-solar` 直接落在太阳系章；切章会更新 hash；`index.html?lang=en#ch-solar` 直接落在英文版太阳系章
 - 02 章状态深链：`?date=2024-04-08T18:00Z`（任意 1800—2100 的 UTC 时刻）、`?rate=1`（天/秒）、`?paused=1`、`?reverse=1`、`?view=whole|inner|planet|free`、`?body=jupiter`、`?enlarge=1`、`?orbits=0`、`?labels=0` 可与 `#ch-solar` 组合；控制台的「分享」按钮就是复制这条链接
 - 06 章状态深链：`?cscene=collide|custom|passer|retrograde|bullseye|spiral` 直接打开某个星系碰撞场景；`?c=<base64url JSON>` 还原完整状态（场景 / 自设参数 / 速度 / 时间 / 显示开关 / 相机），可与 `#ch-collision` 组合，面板「分享」复制的就是这种链接
+
+---
+
+## 作者 / Author
+
+- **卞优宜（BIAN Youyi）** — 选题与结构、文案与数据口径、三维场景与交互、性能与可访问性验收
+- **于松涵（YU Songhan）** — 功能测试、演示视频录制
+
+本站是香港中文大学（深圳）AIE1101《Vibe Coding》期末作品（Option 1：交互式个人网站）。站内右上角「关于」面板与首页右下角的身份卡是同一份说明；分工与 AI 用法也写在 `submission/` 里的两份提交文档中。
 
 ---
 

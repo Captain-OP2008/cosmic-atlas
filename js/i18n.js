@@ -46,7 +46,28 @@
     'nav-aria': ['章节导航', 'Chapter navigation'],
     'noscript': ['本站需要 JavaScript 与 WebGL 才能展开三维宇宙。请开启后刷新。', 'This site needs JavaScript and WebGL to unfold the 3D universe. Please enable them and reload.'],
     'lang-label': ['EN', '中文'],
-    'lang-aria': ['切换到英文版', 'Switch to Chinese']
+    'lang-aria': ['切换到英文版', 'Switch to Chinese'],
+    'about-btn': ['关于', 'ABOUT'],
+    'about-close': ['关闭', 'Close'],
+    'about-kicker': ['ABOUT · 关于', 'ABOUT · THE AUTHOR'],
+    'about-title': ['把宇宙做成能动手的仪器', 'An instrument you can actually touch'],
+    'about-p1': [
+      '我是卞优宜，香港中文大学（深圳）学生。这是我在 AIE1101《Vibe Coding》的期末作品：12 个章节，从太阳系一直走到可观测宇宙的边缘，每一章都能拖动、缩放或调参数，而不是翻幻灯片。',
+      'I am BIAN Youyi, a student at CUHK-Shenzhen. This is my final project for AIE1101 Vibe Coding: twelve chapters from the Solar System to the edge of the observable universe, each one something you drag, zoom or re-parameterise rather than a slide you scroll past.'
+    ],
+    'about-p2': [
+      '它给自己上了三道锁：零第三方运行时、零网络请求、双击 index.html 就能打开。贴图、字体、星历、数据全部本地化，断网也能看。',
+      'It holds itself to three constraints: no third-party runtime, no network requests, and it opens by double-clicking index.html. Textures, fonts, ephemerides and data are all local, so it still runs offline.'
+    ],
+    'about-p3': [
+      '分工：我负责选题与结构、文案与数据口径、三维场景与交互、性能与可访问性验收；于松涵负责功能测试与演示视频录制。',
+      'Division of work: I owned the concept and structure, the writing and data sourcing, the 3D scenes and interactions, and the performance and accessibility checks. Yu Songhan owned functional testing and the demo recording.'
+    ],
+    'about-p4': [
+      'AI 用法：用 AI 辅助编码与迭代，架构取舍、内容口径与最终验收由我判断。影像来自 NASA / ESA 公共领域与 CC BY 素材，逐项署名见 README。',
+      'AI use: AI assisted with coding and iteration; the architecture, the editorial choices and the final acceptance stayed with me. Imagery is NASA / ESA public domain and CC BY material, credited item by item in the README.'
+    ],
+    'about-meta': ['AIE1101 · FINAL PROJECT · 2026', 'AIE1101 · FINAL PROJECT · 2026']
   };
 
   /* 章节元信息：英文模式下改写 section.dataset，HUD / 导航 / 场景标签随之切换 */

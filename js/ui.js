@@ -155,6 +155,18 @@
     inner.appendChild(scroll);
 
     section.appendChild(inner);
+
+    /* 落地屏身份卡：让访客在一屏内知道这是谁的作品（rubric: "who you are"） */
+    const card = t('button', 'author-card');
+    card.type = 'button';
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.setAttribute('aria-controls', 'about');
+    card.appendChild(t('span', 'author-eyebrow', T('DESIGNED & BUILT BY', 'DESIGNED & BUILT BY')));
+    card.appendChild(t('span', 'author-name', T('卞优宜 · BIAN Youyi', 'BIAN Youyi')));
+    card.appendChild(t('span', 'author-line', T('12 章 · 零依赖 · 双击即开', '12 chapters · zero dependencies · double-click to run')));
+    card.appendChild(t('span', 'author-go', T('关于这个站 ↗', 'About this atlas ↗')));
+    card.addEventListener('click', function () { COSMOS.UI.openAbout(); });
+    section.appendChild(card);
   }
 
   function renderFinale(section, c) {
@@ -208,19 +220,16 @@
       list.appendChild(li);
     });
 
-    const tex = COSMOS.TEX_SOURCES || [];
-    if (tex.length) {
-      const li = t('li', 'credits-item');
-      li.appendChild(t('span', 'credits-name', T('行星贴图', 'Planet textures')));
-      li.appendChild(t('span', 'credits-note', T('Solar System Scope（CC BY 4.0），本地打包', 'Solar System Scope (CC BY 4.0), bundled locally')));
-      list.appendChild(li);
-    }
-    if (COSMOS.TEX && COSMOS.TEX.io) {
-      const li = t('li', 'credits-item');
-      li.appendChild(t('span', 'credits-name', T('卫星与冥王星贴图', 'Moon & Pluto textures')));
-      li.appendChild(t('span', 'credits-note', T('NASA / JPL / USGS / SwRI 派生地图；Ganymede、Callisto 由 Björn Jónsson 制作；Deimos 为 P. Stooke（CC0 1.0）', 'Derived NASA / JPL / USGS / SwRI maps; Ganymede & Callisto by Björn Jónsson; Deimos by P. Stooke (CC0 1.0)')));
-      list.appendChild(li);
-    }
+    // 贴图按需注入（见 boot.js TEX_STAGES），这里写固定来源，不依赖 COSMOS.TEX 是否已加载
+    const texLi = t('li', 'credits-item');
+    texLi.appendChild(t('span', 'credits-name', T('行星贴图', 'Planet textures')));
+    texLi.appendChild(t('span', 'credits-note', T('Solar System Scope（CC BY 4.0），本地打包', 'Solar System Scope (CC BY 4.0), bundled locally')));
+    list.appendChild(texLi);
+
+    const moonLi = t('li', 'credits-item');
+    moonLi.appendChild(t('span', 'credits-name', T('卫星与冥王星贴图', 'Moon & Pluto textures')));
+    moonLi.appendChild(t('span', 'credits-note', T('NASA / JPL / USGS / SwRI 派生地图；Ganymede、Callisto 由 Björn Jónsson 制作；Deimos 为 P. Stooke（CC0 1.0）', 'Derived NASA / JPL / USGS / SwRI maps; Ganymede & Callisto by Björn Jónsson; Deimos by P. Stooke (CC0 1.0)')));
+    list.appendChild(moonLi);
     box.appendChild(list);
     box.appendChild(t('p', 'credits-foot', T('本站不联网、不追踪；所有影像均存储于本地。', 'No network requests, no tracking — all imagery is stored locally.')));
     return box;
@@ -662,8 +671,80 @@
   /* ============================================================
    * 初始化
    * ============================================================ */
+  /* ============================================================
+   * 关于作者抽屉（HUD「关于」按钮与落地屏身份卡共用同一入口）
+   * ============================================================ */
+  let about = null;
+  let aboutOpener = null;
+
+  function ensureAbout() {
+    if (about) return about;
+    about = doc.getElementById('about');
+    if (!about) return null;
+    const close = doc.getElementById('about-close');
+    if (close) close.addEventListener('click', closeAbout);
+    about.addEventListener('click', function (e) {
+      if (e.target === about) closeAbout();
+    });
+    const btn = doc.getElementById('about-btn');
+    if (btn) btn.addEventListener('click', openAbout);
+    // 打开期间由 keydown 捕获阶段独占键盘（boot.js 的 window 监听在冒泡阶段）
+    window.addEventListener('keydown', aboutKeyGuard, true);
+    return about;
+  }
+
+  function openAbout() {
+    const box = ensureAbout();
+    if (!box || !box.hidden) return;
+    const active = doc.activeElement;
+    aboutOpener = active && active !== doc.body && !box.contains(active) ? active : null;
+    box.hidden = false;
+    doc.documentElement.classList.add('has-about');
+    const close = box.querySelector('.about-close');
+    if (close) close.focus();
+  }
+
+  function closeAbout() {
+    if (!about || about.hidden) return;
+    about.hidden = true;
+    doc.documentElement.classList.remove('has-about');
+    const back = aboutOpener;
+    aboutOpener = null;
+    if (back && back.focus && doc.contains(back)) back.focus();
+  }
+
+  /* 抽屉打开时 Esc / Tab 只归抽屉，不惊动背后的场景与标签页 */
+  function aboutKeyGuard(e) {
+    if (!about || about.hidden) return;
+    if (e.key === 'Tab') {
+      const items = lightboxFocusables(about);
+      if (items.length) {
+        const first = items[0];
+        const last = items[items.length - 1];
+        const cur = doc.activeElement;
+        if (e.shiftKey && (cur === first || !about.contains(cur))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (cur === last || !about.contains(cur))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      e.stopPropagation();
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeAbout();
+      return;
+    }
+    e.stopPropagation();
+  }
+
   function init(goTo) {
     goToFn = goTo;
+    ensureAbout();
     sections = Array.prototype.slice.call(doc.querySelectorAll('#scroll .chapter'));
     metas = [];
     mounted = [];
@@ -837,6 +918,8 @@
     setProgress: setProgress,
     openLightbox: openLightbox,
     closeLightbox: closeLightbox,
+    openAbout: openAbout,
+    closeAbout: closeAbout,
     metas: metas
   };
 })(window.COSMOS);
