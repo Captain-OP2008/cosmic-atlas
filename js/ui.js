@@ -361,6 +361,8 @@
       const pk = ((section.dataset.part || '').split('·')[0] || '').trim();
       b.dataset.part = String(PART_KEYS[pk] != null ? PART_KEYS[pk] : 0);
       b.setAttribute('role', 'tab');
+      b.id = 'tab-' + (section.id || ('ch-' + i));
+      if (section.id) b.setAttribute('aria-controls', section.id);
       const _num = section.dataset.num || String(i).padStart(2, '0');
       b.setAttribute('aria-label', _num + ' ' + (metas[i].name || section.dataset.name || ''));
       b.appendChild(t('span', 'nav-num', _num));
@@ -742,6 +744,24 @@
     e.stopPropagation();
   }
 
+  /* 文案栏内滚提示：顶部/底部渐隐，滚到边界时消失（配合 main.css 的 mask-image） */
+  function bindCopyFades() {
+    const els = doc.querySelectorAll('.chapter:not(.is-flow) .ch-copy, .chapter .layout-finale .finale-copy');
+    if (!els.length) return;
+    function update(el) {
+      const canScroll = el.scrollHeight - el.clientHeight > 2;
+      el.classList.toggle('is-at-top', !canScroll || el.scrollTop <= 2);
+      el.classList.toggle('is-at-end', !canScroll || el.scrollTop + el.clientHeight >= el.scrollHeight - 2);
+    }
+    Array.prototype.forEach.call(els, function (el) {
+      el.addEventListener('scroll', function () { update(el); }, { passive: true });
+      update(el);
+    });
+    window.addEventListener('resize', function () {
+      Array.prototype.forEach.call(els, update);
+    }, { passive: true });
+  }
+
   function init(goTo) {
     goToFn = goTo;
     ensureAbout();
@@ -776,6 +796,13 @@
       }
     });
 
+    // WAI-ARIA tabs：section 是 tabpanel；tabindex=-1 供切章后程序聚焦（boot.js commitTabNow）
+    sections.forEach(function (section, i) {
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', 'tab-' + (section.id || ('ch-' + i)));
+      if (!section.hasAttribute('tabindex')) section.setAttribute('tabindex', '-1');
+    });
+
     hudPart = doc.getElementById('hud-part');
     hudCoord = doc.getElementById('hud-coord');
     hudChapter = doc.getElementById('hud-chapter');
@@ -785,6 +812,7 @@
     mountWidgets();
     bindGoto();
     initCursor();
+    bindCopyFades();
 
     doc.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.lightbox-close')) closeLightbox();
@@ -860,6 +888,13 @@
       }
     }
     updateHud(sections[index]);
+    // 切章播报：读屏用户不知道画面已换，用 polite 状态区报一句
+    const sr = doc.getElementById('sr-status');
+    if (sr) {
+      const m = metas[index] || {};
+      sr.textContent = T('已切换到第 ' + (m.num || '') + ' 章：' + (m.name || ''),
+        'Chapter ' + (m.num || '') + ': ' + (m.en || m.name || ''));
+    }
     syncBodyLabelLayers(index);
     closeLightbox();
     // 队友组件自建的灯箱/抽屉：广播一次 escape，让它们收起

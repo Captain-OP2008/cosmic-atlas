@@ -75,6 +75,7 @@
   let activeAt = 0;
   let transitioning = false;
   let pendingTarget = -1;
+  let pendingFocus = false;   // 切章后把焦点交给新面板（等 setActive 让新章可见）
   let curtainTimer = 0, curtainTimer2 = 0;
 
   let elapsed = 0, lastT = 0, rafId = 0;
@@ -734,6 +735,9 @@
       if (sec && sec.id) history.replaceState(null, '', '#' + sec.id);
     } catch (e) { /* file:// 忽略 */ }
 
+    // 焦点延后到 syncUI 的 setActive 之后：此刻新章仍 visibility:hidden，focus 会失败
+    pendingFocus = true;
+
     playCurtain('out');
     // 等幕布完全撤走再解锁，避免第二次点击与动画重启打架
     clearTimeout(curtainTimer);
@@ -798,7 +802,15 @@
     }
 
     if (transitioning) { pendingTarget = i; return; }
-    if (i === activeIndex) return;
+    if (i === activeIndex) {
+      // 重按当前标签 = 复位本章（镜头/参数回初始，与 Esc 同义），不重播幕布
+      const st = stages[activeIndex];
+      if (st && typeof st.reset === 'function') {
+        try { st.reset(); } catch (e) { reportError('reset#' + activeIndex, e); }
+      }
+      COSMOS.emit('cosmos:reset');
+      return;
+    }
 
     transitioning = true;
     playCurtain('in');
@@ -858,7 +870,8 @@
   }
 
   function qualityFor() {
-    if (isMobile) return 'medium';
+    // 移动端一律 low：§5.3 规定 low 时粒子减半；只有部分场景判 'low'，'medium' 会在 08/09/10 等章漏降级
+    if (isMobile) return 'low';
     if (dprCeil < 1.15) return 'low';
     return 'high';
   }
@@ -1089,6 +1102,16 @@
         COSMOS.UI.setChapterProgress(leaving, 0, 0);
       }
       COSMOS.UI.setActive(activeIndex, metas);
+
+      // 焦点跟随章节：必须等 setActive（新章可见）之后，否则 focus 静默失败、焦点悬空到 body
+      if (pendingFocus) {
+        pendingFocus = false;
+        const secNow = sections[activeIndex];
+        if (secNow) {
+          if (!secNow.hasAttribute('tabindex')) secNow.setAttribute('tabindex', '-1');
+          try { secNow.focus({ preventScroll: true }); } catch (e) { /* 旧浏览器忽略 */ }
+        }
+      }
 
       const coord = $('hud-coord');
       if (coord) coord.textContent = coordFor(activeIndex);
@@ -1351,10 +1374,11 @@
         }
         return;
       }
-      if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (!isBtn && (k === ' ' || k === 'j'))) {
+      // j/k 是全局切章键，焦点在按钮上时同样生效；空格仍归按钮，避免误触切章
+      if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === 'j' || (!isBtn && k === ' ')) {
         e.preventDefault();
         goTo(activeIndex + 1);
-      } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (!isBtn && k === 'k')) {
+      } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'k') {
         e.preventDefault();
         goTo(activeIndex - 1);
       } else if (k === 'Home') {

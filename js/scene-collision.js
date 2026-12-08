@@ -1189,7 +1189,7 @@
       if (inp.wheelCtrl) {
         sol.cam.dist = clamp(sol.cam.dist * (1 + inp.wheelCtrl * 0.0006), DIST_MIN, DIST_MAX);
       }
-      if (inp.pinch) {
+      if (inp.pinch && !inp.uiTarget) {
         sol.cam.dist = clamp(sol.cam.dist / (1 + inp.pinch * 0.6), DIST_MIN, DIST_MAX);
       }
 

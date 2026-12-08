@@ -647,7 +647,7 @@
 
     const labelRoot = document.createElement('div');
     labelRoot.className = 'lka-labels';
-    labelRoot.setAttribute('aria-hidden', 'true');
+    // 不整层 aria-hidden：每个标签自身是键盘可聚焦的按钮（Enter/Space 展开说明），§3.3 三通道等价
     if (ctx.section) ctx.section.appendChild(labelRoot);
 
     function buildLabel(item) {
@@ -671,6 +671,16 @@
       tip.className = 'lka-tip';
       tip.textContent = T(item.desc, item.descEn || item.desc);
       el.appendChild(tip);
+      // 键盘等价：Tab 可聚焦，Enter/Space 展开/收起说明（与指针点击同一 toggleLabel）
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.setAttribute('aria-expanded', 'false');
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleLabel(item);
+        }
+      });
       labelRoot.appendChild(el);
       item.el = el;
       item.tipEl = tip;
@@ -684,6 +694,7 @@
         if (L === except) continue;
         L.active = false;
         L.el.classList.remove('is-open');
+        L.el.setAttribute('aria-expanded', 'false');
       }
     }
 
@@ -692,6 +703,7 @@
       hideTips(L);
       L.active = on;
       L.el.classList.toggle('is-open', on);
+      L.el.setAttribute('aria-expanded', on ? 'true' : 'false');
     }
 
     const tmpAnchor = new THREE.Vector3();
@@ -786,7 +798,7 @@
         }
         if (kk['+'] || kk['=']) view.distTarget = U.clamp(view.distTarget * Math.exp(-0.85 * dt), LIMIT.distMin, LIMIT.distMax);
         if (kk['-']) view.distTarget = U.clamp(view.distTarget * Math.exp(0.85 * dt), LIMIT.distMin, LIMIT.distMax);
-        if (inp.pinch) view.distTarget = U.clamp(view.distTarget / (1 + inp.pinch * 0.9), LIMIT.distMin, LIMIT.distMax);
+        if (inp.pinch && !inp.uiTarget) view.distTarget = U.clamp(view.distTarget / (1 + inp.pinch * 0.9), LIMIT.distMin, LIMIT.distMax);
         if (inp.wheel) view.distTarget = U.clamp(view.distTarget * (1 + inp.wheel * 0.0013), LIMIT.distMin, LIMIT.distMax);
         if (inp.wheelCtrl) view.distTarget = U.clamp(view.distTarget * (1 + inp.wheelCtrl * 0.0014), LIMIT.distMin, LIMIT.distMax);
         if (inp.click) pendingClick = inp.click;

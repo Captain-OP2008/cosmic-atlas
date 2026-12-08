@@ -1055,7 +1055,8 @@
     function update(t, dt, p) {
       const q = p === undefined ? 0 : clamp(p, 0, 1);
       const e = U.ease.inOutCubic(q);
-      const reduce = !!(ctx.reduceMotion && ctx.reduceMotion.matches);
+      // boot.js 传入的是布尔值（ctx.reduceMotion === true），旧版传入 MediaQueryList；两者都兼容
+      const reduce = !!(ctx.reduceMotion === true || (ctx.reduceMotion && ctx.reduceMotion.matches));
       const input = ctx.input || {};
 
       /* 拖拽环绕（uiTarget 时不响应，避免和控件抢手势） */
@@ -1063,6 +1064,12 @@
         yawT -= (input.dx || 0) * 0.0016;
         pitchT += (input.dy || 0) * 0.0010;
       }
+      /* 键盘等价（§3.3）：方向键/WASD 小幅度环绕，幅度受同一 dragYaw 限制 */
+      const keys = input.keys || {};
+      if (keys['ArrowLeft'] || keys['a']) yawT -= dt * 0.90;
+      if (keys['ArrowRight'] || keys['d']) yawT += dt * 0.90;
+      if (keys['ArrowUp'] || keys['w']) pitchT += dt * 0.55;
+      if (keys['ArrowDown'] || keys['s']) pitchT -= dt * 0.55;
       yawT = clamp(yawT, -cfg.dragYaw, cfg.dragYaw);
       pitchT = clamp(pitchT, -cfg.dragPitch, cfg.dragPitch);
 
@@ -1171,6 +1178,7 @@
       reset: reset,
       leave: reset,
       dispose: dispose,
+      arrowKeys: true,
       bloom: cfg.bloom
     };
   }

@@ -1320,7 +1320,7 @@
         }
         if (kk['+'] || kk['=']) view.zoomTarget = U.clamp(view.zoomTarget * Math.exp(-0.9 * dt), 0.32, 2.8);
         if (kk['-']) view.zoomTarget = U.clamp(view.zoomTarget * Math.exp(0.9 * dt), 0.32, 2.8);
-        if (inp.pinch) view.zoomTarget = U.clamp(view.zoomTarget * (1 - inp.pinch * 0.85), 0.32, 2.8);
+        if (inp.pinch && !inp.uiTarget) view.zoomTarget = U.clamp(view.zoomTarget * (1 - inp.pinch * 0.85), 0.32, 2.8);
         if (inp.wheel) view.zoomTarget = U.clamp(view.zoomTarget * (1 + inp.wheel * 0.0011), 0.32, 2.8);
         if (inp.wheelCtrl) view.zoomTarget = U.clamp(view.zoomTarget * (1 + inp.wheelCtrl * 0.0012), 0.32, 2.8);
         if (inp.click) handleClick(inp.click);

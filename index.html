@@ -28,7 +28,7 @@
 <div class="fx-layer fx-grain" aria-hidden="true"></div>
 
 <!-- ============ 载入屏 ============ -->
-<div id="loader" class="loader">
+<div id="loader" class="loader" role="status" aria-live="polite" aria-label="载入进度">
   <div class="loader-inner">
     <div class="loader-mark">
       <span class="loader-ring"></span>
@@ -74,6 +74,9 @@
 
 <!-- ============ 章节导航 ============ -->
 <nav id="nav" class="nav" aria-label="章节导航" data-i18n-aria="nav-aria"></nav>
+
+<!-- 切章播报（屏幕阅读器）：选中的章节名会写进这里 -->
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 
 <!-- ============ 滚动进度 ============ -->
 <div class="rail" aria-hidden="true"><div class="rail-fill" id="rail-fill"></div></div>

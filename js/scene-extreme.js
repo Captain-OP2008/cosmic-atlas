@@ -1004,7 +1004,7 @@
       if (input.wheelCtrl) zoomMul *= Math.exp(input.wheelCtrl * 0.0009);
       // 普通滚轮同样缩放（boot.js 已把非 UI 区域的滚轮路由到 input.wheel）
       if (input.wheel) zoomMul *= Math.exp(input.wheel * 0.0009);
-      if (input.pinch) zoomMul *= Math.exp(-input.pinch * 1.15);
+      if (input.pinch && !input.uiTarget) zoomMul *= Math.exp(-input.pinch * 1.15);
       zoomMul = U.clamp(zoomMul, 0.55, 2.2);
 
       // 复位过渡

@@ -1176,10 +1176,15 @@ void main() {
       // 普通滚轮与 Ctrl/⌘+滚轮都缩放（boot.js §3.5 已把非 UI 区域的普通滚轮路由到 input.wheel）
       const wheel = (input.wheelCtrl || 0) + (input.wheel || 0);
       if (wheel) view.tDist = CLAMP(view.tDist + wheel * 0.012, 5.0, 46);
-      if (input.pinch) view.tDist = CLAMP(view.tDist / Math.max(0.9, 1 + input.pinch * 0.5), 5.0, 46);
+      if (input.pinch && !input.uiTarget) view.tDist = CLAMP(view.tDist / Math.max(0.9, 1 + input.pinch * 0.5), 5.0, 46);
       const keys = input.keys || {};
       if (keys['+'] || keys['=']) view.tDist = CLAMP(view.tDist - dt * 7, 5.0, 46);
       if (keys['-'] || keys['_']) view.tDist = CLAMP(view.tDist + dt * 7, 5.0, 46);
+      // 键盘等价旋转（§3.3），与拖拽同一 yaw/pitch 状态
+      if (keys['ArrowLeft'] || keys['a']) view.tYaw -= dt * 0.90;
+      if (keys['ArrowRight'] || keys['d']) view.tYaw += dt * 0.90;
+      if (keys['ArrowUp'] || keys['w']) view.tPitch = CLAMP(view.tPitch + dt * 0.55, -0.82, 1.20);
+      if (keys['ArrowDown'] || keys['s']) view.tPitch = CLAMP(view.tPitch - dt * 0.55, -0.82, 1.20);
 
       view.yaw = DAMP(view.yaw, view.tYaw, 7, dt);
       view.pitch = DAMP(view.pitch, view.tPitch, 7, dt);
@@ -1400,6 +1405,7 @@ void main() {
       leave: leave,
       dispose: dispose,
       reset: reset,
+      arrowKeys: true,
       bloom: { strength: 0.58, radius: 0.74, threshold: 1.06 }
     };
   });
