@@ -62,23 +62,23 @@
     title: 'The Cosmos',
     titleEn: '宇宙总览',
     part: 'I · The Cosmos',
-    kicker: 'Our cosmic address',
-    lead: 'Our home sits on one filament of the Laniakea Supercluster.',
+    kicker: 'Everything we can see',
+    lead: 'Point a telescope anywhere in the sky and you see the same history.',
     paragraphs: [
-      '13.8 billion years ago the universe was extremely hot and dense. As space expanded it cooled; nuclei and electrons combined into neutral atoms, and light could finally travel freely. That first free light is the cosmic microwave background we still map today.',
-      'Gravity gathered matter into filaments, nodes and voids — the cosmic web. In 2014 Tully and colleagues used galaxy motions to define the Laniakea Supercluster: about 520 million light-years across, with roughly 100,000 galaxies.',
-      'The Milky Way lies near the edge of Laniakea and moves toward the Great Attractor at its center at about 600 km/s. The gold streamlines are filaments inside the supercluster; the faint blue threads are the wider cosmic web. The red dot is us.'
+      'The universe has no center, but the observable universe has one: the observer. Draw a sphere around us with a radius of about 46.5 billion light-years — everything whose light has had time to reach us and is still within reach as space expands. Outside it is not darkness; it is territory whose light has not arrived yet.',
+      'Spread that volume out and galaxies form a net: filaments string galaxy clusters together, leaving voids hundreds of millions of light-years across. Gravity pulls matter toward the nodes, and space itself keeps stretching. Clusters gather into superclusters — and the Milky Way is just an ordinary member of one filament.',
+      'The farther a galaxy in this scene, the redder it looks: light crossing an expanding universe has its wavelength stretched — cosmological redshift. The even warm glow at the outer shell is not stars but the first light released 380,000 years after the Big Bang: the cosmic microwave background, now just 2.725 K. We are seeing it as it was 13.8 billion years ago.'
     ],
     facts: [
-      { v: '520', u: 'million light-years', l: 'Laniakea diameter · Tully 2014' },
-      { v: '100,000', u: '', l: 'Galaxies in the supercluster · estimate' },
-      { v: '600', u: 'km/s', l: 'Milky Way speed toward the Great Attractor' },
-      { v: '46.5', u: 'billion light-years', l: 'Radius of the observable universe' }
+      { v: '46.5', u: 'billion light-years', l: 'Radius of the observable universe · Planck 2018' },
+      { v: '2.725', u: 'K', l: 'CMB temperature · COBE/FIRAS' },
+      { v: '13.8', u: 'billion years', l: 'Age of the universe · Planck 2018' },
+      { v: '4.9', u: '%', l: 'Ordinary matter · the rest is dark matter and dark energy' }
     ],
-    hint: 'Drag to rotate · Scroll to zoom · Gold marks supercluster filaments; the red dot is the Milky Way',
+    hint: 'Drag to look around · Scroll to zoom · Click a label to inspect a structure',
     quote: {
-      text: 'The universe has no center and no edge — so far, no observation supports the opposite.',
-      cite: 'Standard cosmological model ΛCDM'
+      text: 'The edge of the observable universe is not a wall but a horizon in time: farther means earlier.',
+      cite: 'The standard picture since the Big Bang theory'
     }
   });
 

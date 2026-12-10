@@ -2,7 +2,7 @@
 
 > **标签页切章，动手才能看见剩下的部分。**
 > 本文件是项目最高规范。改任何代码前，先读 §1 与 §6。适用范围：`cosmic-atlas/` 全仓库。
-> 最后更新 2026-11-25。v3 已上线：12 章标签页、四色斜切幕布转场、精细建模。规则改了，就在同一次改动里更新本文件。
+> 最后更新 2026-12-10。v3 已上线：12 章标签页、四色斜切幕布转场、精细建模。规则改了，就在同一次改动里更新本文件。
 
 ---
 
@@ -149,7 +149,7 @@
 | # | 章节 | 级别 | 可玩点示例 |
 |---|---|---|---|
 | 00 | 序章 · COSMOS | L2 | 拖动银河（惯性）、双指/滚轮缩放、点击核球俯冲进第一章 |
-| 01 | 宇宙总览 · THE COSMOS | L2 | 拖动拉尼亚凯亚丝绸质感金色纤维流（5 主分支，ribbon 单 pass，约 10 万三角）、滚轮缩放、点击金色标签展开说明 |
+| 01 | 宇宙总览 · THE COSMOS | L2 | 拖拽 360° 环视可观测宇宙（约 15 万星系点组成的宇宙网 + 程序化微波背景球壳）、滚轮缩放、点击白色结构标签展开说明（说明卡配哈勃 / 超深空 / WMAP 真实照片，点击开灯箱；转到 Eridanus 方向找冷斑） |
 | 02 | 太阳系 · THE SOLAR SYSTEM | L3 | 真实星历日期跳转/倒放/8 档速度、三档视角、12 颗卫星、点行星/卫星开档案、天象事件与今晚天空 |
 | 03 | 行星对比 · PLANET LAB | L3 | 任意两颗行星：3D 真实贴图按直径比例并排、拖拽同步旋转 / 滚轮缩放、体重与大气成分读数 |
 | 04 | 致密天体 · COMPACT OBJECTS | L3 | 天体切换 + 质量滑杆：史瓦西半径与吸积盘实时变化 |
@@ -272,7 +272,7 @@ js/
   content-core/solar/deep/cosmos/human/collision.js   文案与控件
   scene-ambient.js      starfield / idle
   scene-hero.js         hero
-  scene-overview.js     overview（拉尼亚凯亚超星系团：5 主分支共约 550 条丝绸 ribbon 纤维/约 10 万三角 + 金色标签，标签亚像素同帧跟随）
+  scene-overview.js     overview（可观测宇宙：相机居中 360° 环视；约 15 万点宇宙网 + 460 半径程序化微波背景球壳；3 个白色结构标签可点击/键盘展开，说明卡内配真实照片（哈勃 Abell 1689 / 超深空 / WMAP 全天图），点击开灯箱）
   scene-finale-earth.js paleblue（终章：自动自转地球，日面/夜灯/云层/大气）
   scene-nebula.js       nebula（旧终章星云，现无章节引用，保留 deepfield 别名）
   nebula-bg.js          星云背景工厂：航天里程碑 / 载具 / 未来计划三章共用（标签 08–10，data-stage explore1/2/3），配色 / 构图 / 年份联动参数化
@@ -292,7 +292,7 @@ js/
   music.js              背景音乐：两首 Cosmic Horizons 顺序轮播，首次交互后自动播放，HUD ♪ 开关
   boot.js               渲染器、主循环、标签页状态机、四色幕布转场、懒加载、输入层、性能自适应
 assets/audio/           两首背景音乐（Cosmic Horizons，ACE Music 生成，本地打包）
-assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
+assets/photos/          51 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        卫星/冥王星全球地图源图与最终 jpg（PD/CC0/CC BY/署名）
 tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、ephem-test.js / galaxy-test.js / smoke.js（12 章回归，改完先跑）
 vendor/fonts/           Public Sans / Inter / DM Mono 的 latin 子集 woff2（6 个，OFL，零网络）

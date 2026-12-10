@@ -2506,25 +2506,8 @@ html[lang="en"] .hero-facts { max-width: 820px; }
 }
 
 /* ============================================================
- * Lead 组件样式 · overview 星系团标签
+ * Lead 组件样式
  * ============================================================ */
-.ov-label {
-  position: absolute;
-  z-index: 4;
-  padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1px solid var(--line-strong);
-  border-left: 2px solid var(--accent);
-  font-family: var(--font-ui);
-  font-size: var(--fs-14);
-  color: var(--fg);
-  white-space: nowrap;
-  transform: translate(-50%, -130%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-2) var(--ease-out);
-}
-.ov-label.is-on { opacity: 1; }
 
 /* ---------- 原生滑杆统一外观（全站 L3 控件） ---------- */
 input.range {
@@ -3122,7 +3105,13 @@ body.is-dragging * {
   user-select: none !important;
 }
 
-.lka-labels {
+/* --------------------------------------------------------------------------
+   v5 · 可观测宇宙标签（01 章）
+   —— 白色 + 细描边，靠明暗分层；三个标签各自锚定真实结构（星系团 / 宇宙网 /
+      微波背景球壳）。桌面端按投影位置自动左右翻转，避免说明溢出屏幕；
+      窄屏整层隐藏，信息交给正文。
+   -------------------------------------------------------------------------- */
+.ov-labels {
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -3130,12 +3119,15 @@ body.is-dragging * {
   pointer-events: none;
 }
 
-.lka-label {
+.ov-label {
   position: absolute;
   left: 0;
   top: 0;
   width: 0;
   height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   opacity: 0;
   pointer-events: auto;
   cursor: pointer;
@@ -3144,136 +3136,178 @@ body.is-dragging * {
   backface-visibility: hidden;
 }
 
-.lka-label.is-visible { opacity: 1; }
+.ov-label.is-visible { opacity: 1; }
 /* 键盘聚焦时给文字块描边（容器是 0×0，描边落在内容上） */
-.lka-label:focus-visible { outline: none; }
-.lka-label:focus-visible .lka-txt { outline: 2px solid var(--spacesuit-white); outline-offset: 4px; }
+.ov-label:focus-visible { outline: none; }
+.ov-label:focus-visible .ov-txt { outline: 2px solid var(--spacesuit-white); outline-offset: 4px; }
 
-.lka-dot {
-  position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 7px;
-  height: 7px;
+.ov-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--v3-yellow);
-  box-shadow: 0 0 10px 2px rgba(245, 197, 66, 0.55);
+  background: var(--spacesuit-white);
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.45);
   transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 
-.lka-label:hover .lka-dot,
-.lka-label.is-open .lka-dot {
-  transform: scale(1.45);
-  box-shadow: 0 0 16px 4px rgba(245, 197, 66, 0.72);
+.ov-label:hover .ov-dot,
+.ov-label.is-open .ov-dot {
+  transform: scale(1.5);
+  box-shadow: 0 0 16px 4px rgba(255, 255, 255, 0.7);
 }
 
-.lka-txt {
-  position: absolute;
-  left: 14px;
-  top: -11px;
+.ov-txt {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  padding: 5px 10px 6px;
+  background: rgba(0, 0, 0, 0.58);
   white-space: nowrap;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.92);
 }
 
-.lka-name {
+.ov-name {
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--v3-yellow);
+  letter-spacing: 0.06em;
+  color: var(--spacesuit-white);
 }
 
-.lka-en {
+.ov-en {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(245, 197, 66, 0.68);
+  color: rgba(255, 255, 255, 0.62);
+  font-style: normal;
 }
 
-.lka-label.is-milky .lka-dot {
-  background: var(--nasa-red);
-  box-shadow: 0 0 12px 3px rgba(246, 65, 55, 0.62);
-}
-
-.lka-label.is-milky .lka-name { color: var(--nasa-red); }
-.lka-label.is-milky .lka-en { color: rgba(246, 65, 55, 0.78); }
-
-.lka-label.is-title .lka-dot { display: none; }
-
-.lka-label.is-title .lka-txt {
-  left: 0;
-  top: 0;
-  transform: translateX(-50%);
-  align-items: center;
-}
-
-.lka-label.is-title .lka-name {
-  font-size: clamp(17px, 1.55vw, 22px);
-  font-weight: 700;
-  letter-spacing: 0.10em;
-  color: var(--v3-yellow);
-}
-
-.lka-label.is-title .lka-en { letter-spacing: 0.30em; }
-
-.lka-tip {
+.ov-tip {
   position: absolute;
-  left: 14px;
-  top: 24px;
+  left: 15px;
+  top: 46px;
   display: block;
   width: min(300px, 62vw);
   padding: 10px 12px;
-  border-left: 2px solid var(--v3-yellow);
+  border-left: 2px solid rgba(255, 255, 255, 0.85);
   background: rgba(0, 0, 0, 0.88);
   font-family: var(--font-ui);
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--fg-2);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-3) var(--ease-out);
 }
 
-.lka-label.is-open .lka-tip { opacity: 1; }
+.ov-label.is-open .ov-tip { opacity: 1; pointer-events: auto; }
 
-.lka-label.is-title .lka-tip {
-  left: 50%;
-  top: 30px;
+/* 打开的卡片浮在其他标签之上；其他标签压暗，避免标签文字与卡片互相遮挡 */
+.ov-label.is-open { z-index: 5; }
+.ov-label.is-dim { opacity: 0.22; }
+
+/* 说明卡内的真实照片：3:2 满幅，点击打开灯箱 */
+.ov-photo {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  text-align: left;
+}
+.ov-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.ov-photo:hover img { opacity: 0.86; }
+.ov-photo:focus-visible { outline: 2px solid var(--spacesuit-white); outline-offset: 2px; }
+.ov-photo-cap {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/* 靠近屏幕底部的标签：说明卡向上翻，避开标签文字与屏幕边缘 */
+.ov-tip.is-up { top: auto; bottom: calc(100% + 24px); }
+
+/* 右侧标签：文字与说明翻到点的左边（JS 按投影 x 自动切换） */
+.ov-label.is-right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.ov-label.is-right .ov-txt { align-items: flex-end; }
+
+.ov-label.is-right .ov-tip {
+  left: auto;
+  right: 15px;
+  border-left: 0;
+  border-right: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+/* 标题：固定在右侧场景区中心偏下，不压左侧正文 */
+.ov-title {
+  position: absolute;
+  left: 64%;
+  bottom: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   transform: translateX(-50%);
   text-align: center;
-  border-left: 0;
-  border-top: 2px solid var(--v3-yellow);
+  pointer-events: none;
+}
+
+.ov-title-zh {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--spacesuit-white);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+}
+
+.ov-title-en {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* 英文模式标题更长：缩小字距与字号，避免与右下 CMB 标签相撞 */
+html[lang="en"] .ov-title-zh {
+  font-size: clamp(13px, 1.15vw, 16px);
+  letter-spacing: 0.10em;
 }
 
 @media (max-width: 860px) {
-  .lka-name { font-size: 12px; }
-  .lka-en { display: none; }
-  .lka-label.is-title .lka-name { font-size: 16px; }
-  .lka-tip { font-size: 12px; width: min(240px, 68vw); }
+  .ov-name { font-size: 12px; }
+  .ov-en { display: none; }
+  .ov-tip { font-size: 12px; width: min(240px, 68vw); }
+  .ov-title { display: none; }
 }
 
 /* 窄屏：标签层整层隐藏——390px 下文案栏占满宽度，标签会压住正文（390 实测 4/4 重叠）；
    桌面/平板才是标签主场，移动端改由 3D 场景与控制台列表导航 */
 @media (max-width: 860px) {
-  .lka-labels { display: none !important; }
-}
-
-/* 拉尼亚凯亚标签：在亮金色纤维上也要读得清 */
-.lka-label:not(.is-title) .lka-name {
-  background: rgba(0, 0, 0, 0.68);
-  padding: 1px 7px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-.lka-label:not(.is-title) .lka-en {
-  background: rgba(0, 0, 0, 0.52);
-  padding: 1px 7px;
+  .ov-labels { display: none !important; }
 }
 
 /* ==========================================================================

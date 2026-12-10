@@ -885,7 +885,7 @@
     { label: 'Solar System Scope planet textures (2048px)', license: 'CC BY 4.0' },
     { label: 'IAU planet definition and moon naming (2025)', license: 'CC BY 4.0' },
     { label: 'LIGO / Virgo gravitational-wave observations', license: 'CC BY 4.0' },
-    { label: 'Laniakea Supercluster (Tully et al. 2014, Nature)', license: 'Data citation' },
+    { label: 'CMB and cosmological parameters (Planck 2018 / COBE-FIRAS)', license: 'CC BY-SA / Public Domain' },
     { label: 'Moon and Pluto global maps (10 bodies, 1024×512)', license: 'Public Domain / CC0 1.0 / attribution' }
   ];
 

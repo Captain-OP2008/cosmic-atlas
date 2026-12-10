@@ -29,7 +29,7 @@ No build step, no package manager, no network access. Everything — textures, f
 | # | 章节 | 所属部分 | 3D 场景 | 你能动手做什么 |
 |---|------|---------|---------|----------------|
 | 00 | 序章 · COSMOS | 开场 | 对数螺旋银河：按光谱型着色的恒星 + 尘埃带 + 核球辉光 + HII 区 | 拖动旋转、缩放、点击核球俯冲 |
-| 01 | 宇宙总览 · THE COSMOS | I 宇宙 | 拉尼亚凯亚超星系团：5 主分支丝绸质感金色纤维流（面向相机 ribbon、软边与宽窄渐变，约 550 条、约 10 万三角单 pass）+ 蓝色外围宇宙网 + 4 个可点击标签（亚像素跟随、与 3D 同帧更新） | 拖动旋转、滚轮缩放、点击金色标签看说明 |
+| 01 | 宇宙总览 · THE COSMOS | I 宇宙 | 可观测宇宙：以我们为中心的 3D 球——约 15 万颗按宇宙网分布的星系（节点 / 纤维 / 流浪尘埃，近蓝白、远橙红的宇宙学红移色带）+ 程序化宇宙微波背景球壳（含 Eridanus 冷斑）+ 3 个可点击的白色结构标签（说明卡配哈勃 / WMAP 真实照片）+ 固定标题层 | 拖拽 360° 环视、滚轮缩放、点击标签看结构说明、点击说明卡照片放大（灯箱） |
 | 02 | 太阳系 · THE SOLAR SYSTEM | II 太阳系 | 真实星历驱动的 3D 太阳系：八颗行星 + 冥王星按所选 UTC 时刻的真实位置、12 颗可选卫星（真实贴图）、太阳米粒组织、椭圆轨道线、小行星带 | 360° 拖拽、缩放、改日期/倒放/调速度、整机/内行星/跟随天体三档视角、点击行星或卫星开档案、天象事件面板、今晚天空（地平线图 + 高度方位 + 月相 + JSON 导出）、URL 分享当前时刻与视角 |
 | 03 | 行星对比 · PLANET LAB | II 太阳系 | 真实贴图 3D 双球对比：地球式光照与大气辉光，两球按真实直径线性缩放、土星环启用 | 左右各选一颗行星（8 颗任选）、拖拽同步旋转、滚轮缩放、调体重看两颗星球上的读数 |
 | 04 | 致密天体 · COMPACT OBJECTS | III 天体 | 黑洞吸积盘与光子环、中子星脉冲、白矮星 | 切换天体、拖动质量滑杆看史瓦西半径实时变化 |
@@ -102,7 +102,7 @@ js/
   music.js              背景音乐：两首 Cosmic Horizons 顺序轮播，首次交互后自动播放，HUD ♪ 开关
   boot.js               渲染器、主循环、标签页状态机、四色幕布、懒加载、输入层、性能自适应
 assets/audio/           两首背景音乐（Cosmic Horizons，ACE Music 生成，本地打包）
-assets/photos/          49 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
+assets/photos/          51 张照片（NASA 公共领域为主，另有 ESA / CC BY / CC0 / 中国官方署名图）
 assets/textures/        13 张卫星 / 冥王星 / 银河贴图源文件（原始下载图与许可文件在 raw/）
 tools/                  贴图 / 照片构建脚本（Python + Pillow / NumPy）、自检（ephem-test.js / galaxy-test.js / smoke.js，改完先跑 smoke.js）
 vendor/fonts/           Public Sans / Inter / DM Mono latin 子集 woff2（6 个，OFL 授权，零网络）
@@ -152,7 +152,7 @@ shots/                  验收截图
 - 卫星与冥王星贴图（`js/tex-moons.js`，1024×512）：Io / Europa / Titan / Enceladus / Rhea / Phobos / Triton / Charon / Pluto 为 NASA / JPL / USGS / SwRI 任务影像衍生的全球地图（公有领域）；Ganymede 与 Callisto 全球地图由 Björn Jónsson（bjj.mmedia.is）用 Voyager / Galileo PDS 数据制作，作者要求署名；Deimos 为 P. Stooke《Stooke Small Bodies Maps V3.0》（NASA PDS, 2015，CC0 1.0）。银河背景 `stars_milky_way` 与行星贴图同源（Solar System Scope，CC BY 4.0）。Triton / Charon / Pluto / Europa 的极区原始影像缺失，用邻近纬度平均色补边；Deimos 原图过暗，做过百分位亮度拉伸。
 - 星历：行星用 JPL 近似轨道根数（Standish, *Approximate Positions of the Planets*）+ 开普勒方程；月球用 Meeus《Astronomical Algorithms》第 47 章；卫星用平均轨道根数。1800—2100 内与 JPL Horizons 的偏差在科普可接受范围，不用于导航或精密定轨。
 - 星系碰撞：Toomre 限制性 N 体（Toomre & Toomre 1972）——主星系 1×10¹¹ M☉、盘半径 11 kpc，核软化 1.2 kpc，伴星系 1/0.5/0.25 倍质量；1.2 万恒星只受核引力、互不施力；kpc / Myr / M☉ 单位，G=4.5×10⁻¹² kpc³/(M☉·Myr²)；1 真实秒 = 10 Myr（独立螺旋场景 5 Myr）。机制与真实对照来自 Toomre & Toomre 1972（ApJ 178, 623）、Lynds & Toomre 1976（ApJ 209, 382）、Lin & Shu 1964（ApJ 140, 646）；银河系–仙女座不再必然碰撞引自 Sawala et al. 2025（Nature Astronomy 9, 1206）。
-- 照片：NASA Image and Video Library，公共领域，共 49 张，存放在 `assets/photos/`。包括哈勃 / 韦布深空照片、阿波罗 11 与阿波罗 17 原始帧、旅行者号 / 卡西尼 / 帕克 / 新视野 / 毅力号；09 章载具档案新增 6 张 NASA 图：SLS（`NHQ202211160002`）、土星五号（`S69-39959`）、猎鹰重型（`KSC-20180206-PH_KLS02_0199`）、电子号（`KSC-20230507-PH-RLS01_0001-reupload`）、国际空间站（`iss066e081189`）、星舰鼻锥段（`SpaceX Starship Nose Cones`）。
+- 照片：NASA Image and Video Library，公共领域，共 51 张，存放在 `assets/photos/`。包括哈勃 / 韦布深空照片、阿波罗 11 与阿波罗 17 原始帧、旅行者号 / 卡西尼 / 帕克 / 新视野 / 毅力号；01 章结构标签配图 2 张：Abell 1689 星系团（哈勃，`GSFC_20171208_Archive_e002174`）与 WMAP 九年全天图（NASA / WMAP Science Team）；09 章载具档案新增 6 张 NASA 图：SLS（`NHQ202211160002`）、土星五号（`S69-39959`）、猎鹰重型（`KSC-20180206-PH_KLS02_0199`）、电子号（`KSC-20230507-PH-RLS01_0001-reupload`）、国际空间站（`iss066e081189`）、星舰鼻锥段（`SpaceX Starship Nose Cones`）。
 - 09 章载具档案另有 4 张非 NASA 图，均本地打包、抽屉内图注与来源行注明出处：长征五号（天问一号发射，中新网 / China News Service，CC BY 4.0）；阿丽亚娜 6 号首飞（ESA - S. Corvaja，ESA Standard Licence，科普非商业用途）；中国空间站全貌（中国载人航天工程办公室在轨影像，保留 CMS 标识）；长征九号尚未首飞，使用 2022 珠海航展官方 1:50 展示模型照片（Shujianyang 摄，CC0），并明确标注「展示模型 · 尚未首飞」。
 - 未能收录的影像：EHT 的黑洞照片（ESO 版权限制）。页面对应的叙述不配误导性图片；M87 使用的是 Spitzer 拍摄的喷流照片，并明确标注为喷流。
 - 「暗淡蓝点」一节改写自卡尔·萨根 1994 年的演讲。

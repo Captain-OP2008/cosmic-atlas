@@ -751,7 +751,7 @@
     { label: 'Solar System Scope 行星贴图（2048px）', org: 'Solar System Scope', license: 'CC BY 4.0' },
     { label: 'IAU 行星定义与卫星命名（2025）', org: 'IAU', license: 'CC BY 4.0' },
     { label: 'LIGO / Virgo 引力波观测', org: 'LIGO Scientific Collaboration', license: 'CC BY 4.0' },
-    { label: '拉尼亚凯亚超星系团（Tully et al. 2014, Nature）', org: 'University of Hawaii', license: '数据引用' },
+    { label: '宇宙微波背景与宇宙学参数（Planck 2018 / COBE-FIRAS）', org: 'ESA Planck Collaboration / NASA COBE', license: 'CC BY-SA / 公有领域' },
     { label: '卫星与冥王星全球地图（10 颗，1024×512）', org: 'NASA / JPL / USGS / SwRI / Björn Jónsson / P. Stooke', license: '公有领域 / CC0 1.0 / 署名使用' }
   ];
 
